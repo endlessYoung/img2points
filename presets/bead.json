@@ -1,0 +1,24 @@
+{
+  "name": "bead",
+  "shapeOverride": "rounded-square",
+  "cornerRadius": 0.5,
+  "shadow": {
+    "enabled": true,
+    "dx": 0.55,
+    "dy": 0.85,
+    "blur": 0.55,
+    "opacity": 0.34
+  },
+  "highlight": {
+    "enabled": true,
+    "opacity": 0.42,
+    "offset": 0.26,
+    "scale": 0.3
+  },
+  "depth": {
+    "size": 0.02,
+    "shadow": 0.15,
+    "opacity": 0.02,
+    "highlight": 0.08
+  }
+}

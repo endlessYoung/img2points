@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://img2points.dev/schema/points.schema.json",
+  "title": "img2points Point Representation",
+  "description": "Renderer input. Coordinates are normalized 0–1 and independent of canvas pixel size.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "canvas", "seed", "points"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "background": { "type": "string" }
+      }
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "points": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/point" }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "size", "color", "opacity", "depth", "rotation", "shape"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Normalized diameter relative to min(canvas width, height)."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$"
+        },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "depth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "0 = far, 1 = near. Renderer may derive size, shadow, highlight, z-order."
+        },
+        "rotation": {
+          "type": "number",
+          "description": "Degrees clockwise."
+        },
+        "shape": {
+          "type": "string",
+          "enum": ["circle", "square", "rounded-square"]
+        },
+        "highlight": { "type": "boolean" },
+        "shadow": { "type": "boolean" }
+      }
+    }
+  }
+}

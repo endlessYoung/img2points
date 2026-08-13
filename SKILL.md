@@ -1,0 +1,230 @@
+---
+name: img2points
+description: Converts an image into Semantic Visual JSON, then a deterministic Point JSON, then SVG pointillism or bead art. LLM never emits SVG or individual points. 把照片变成可复现的点阵 / 拼豆 SVG；模型只写 Semantic JSON，像素采样和渲染由代码完成。Use when the user asks for img2points, image-to-points, pointillism, bead art, 拼豆, 点阵 SVG, or dotted SVG from a picture.
+---
+
+# img2points
+
+将输入图片理解为结构化视觉信息，再转换为可确定性渲染的 Point Representation，最终生成 SVG 点阵。
+
+**不要让 LLM 直接生成 SVG，也不要输出单个 Point。**
+
+```text
+Input Image
+    ↓  Vision / AI Analysis
+Semantic Visual JSON
+    ↓  Point Generator（代码）
+Point Representation
+    ↓  SVG Renderer（代码）
+Output SVG
+```
+
+## 何时使用
+
+- 用户要把一张图变成点阵 / 拼豆 / 圆点 SVG
+- 用户提到 img2points、pointillism、bead art、dot mosaic
+- 需要保留主体轮廓和主要颜色关系，而不是照片级还原
+
+不要用它做：Web UI、在线编辑器、动画、Three.js / WebGL、粒子物理、商业 Vision API 接入。
+
+## 工作流
+
+复制并跟踪：
+
+```text
+- [ ] 1. 若有参考图：准备图片路径（PNG/JPEG）
+- [ ] 2. 分析图片，只写 Semantic JSON（用于密度，不是颜色）
+- [ ] 3. 用 Point Generator 生成 Point JSON
+- [ ] 4. 用 SVG Renderer 输出 SVG
+```
+
+**有参考图时必须传入 `--image`。** 颜色和轮廓从像素采样，不要只靠 bbox 填色。
+
+```bash
+npx tsx src/cli.ts --image photo.png semantic.json --preset dot --seed 42 --out output.svg --points points.json
+```
+
+只有图、没有 Semantic 也可以：
+
+```bash
+npx tsx src/cli.ts --image photo.png --preset dot --out output.svg
+```
+
+还原原图请用 `dot`。`bead` 会启用拼豆网格：整齐格子、统一珠子、有限色板、珠子高光。
+
+```bash
+npx tsx src/cli.ts --image photo.png --preset bead --out output.svg
+```
+
+已有 SVG 转 PNG：
+
+```bash
+npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
+```
+
+拼豆透镜交互（鼠标附近局部放大）：
+
+```bash
+npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --html examples/portrait-interactive.html
+```
+
+已有 Point JSON 时直接渲染：
+
+```bash
+npx tsx src/cli.ts --from-points points.json --preset bead --out output.svg
+```
+
+## 1. AI 只负责 Semantic JSON
+
+读图后输出符合 [schema/semantic.schema.json](schema/semantic.schema.json) 的 JSON。
+
+有参考图时：Semantic 只负责密度（眼睛、嘴唇、文字更高），**颜色以图像采样为准**。
+
+没有参考图时：palette 才是点的颜色来源。
+
+目标：有参考图时描述「哪里更密」；无参考图时还要描述颜色。
+
+分析清单：
+
+1. `subject`：类型、一句话描述、主体 bbox
+2. `composition`：视觉中心与整体缩放
+3. `regions`：把主体拆成 6–20 个区域（先 mass，后 detail）
+4. 每个 region：`bbox`、`type`、`density`、`importance`、`palette`、`depth`
+5. 眼睛 / 脸 / logo / 文字：`type=detail`，`importance` 接近 1
+6. 背景低密度，或只给 `background.fill`
+
+bbox 一律为归一化 `[x, y, width, height]`，原点左上，范围 0–1。
+
+palette 只取画面里真实出现的 2–4 个 hex，不要编造渐变色。
+
+### Semantic 最小例子
+
+```json
+{
+  "version": "1.0",
+  "canvas": { "aspect_ratio": 1 },
+  "subject": {
+    "type": "animal",
+    "description": "small orange cat",
+    "bbox": [0.18, 0.12, 0.64, 0.76]
+  },
+  "composition": { "center": [0.5, 0.5], "scale": 0.9 },
+  "background": { "fill": "#F4EFE6", "palette": ["#EDE6D9"], "density": 0.05 },
+  "regions": [
+    {
+      "id": "body",
+      "type": "mass",
+      "bbox": [0.2, 0.28, 0.58, 0.48],
+      "density": 0.82,
+      "importance": 0.8,
+      "palette": ["#D88A3D", "#F2B66D"],
+      "depth": 0.55
+    },
+    {
+      "id": "eyes",
+      "type": "detail",
+      "bbox": [0.42, 0.32, 0.12, 0.08],
+      "density": 1,
+      "importance": 1,
+      "palette": ["#171717"],
+      "depth": 0.92
+    }
+  ]
+}
+```
+
+字段要点：
+
+| 字段 | 含义 |
+| --- | --- |
+| `regions[].type` | `mass` 体块 / `detail` 细节 / `edge` 轮廓 / `background` 背景 |
+| `density` | 0–1，控制该区域点数量 |
+| `importance` | 0–1，重要区域采样更密、抖动更小 |
+| `palette` | 该区域所有点的颜色必须来自这里 |
+| `depth` | 0 远，1 近 |
+| `shape` | 采样蒙版 `ellipse`（默认）或 `rect` |
+
+完整字段见 schema。参考 [examples/semantic.json](examples/semantic.json)。
+
+## 2. Point JSON 由代码生成
+
+调用 `generatePoints(semantic, { seed, width, height })`。
+
+不要手写、不要让模型输出几千个 point。
+
+Point 坐标是归一化的：
+
+```text
+x = 0.5, y = 0.5  → 画布中心
+```
+
+画布像素尺寸只存在 `canvas.width/height`，不进入点坐标。同一份 Point JSON 可以渲染成 400 / 800 / 1920。
+
+字段：`x y size color opacity shape rotation depth`。Schema：[schema/points.schema.json](schema/points.schema.json)。
+
+随机必须带 `seed`。相同 Semantic + 相同 seed → 相同 Point JSON。
+
+## 3. SVG 由 Renderer 生成
+
+```ts
+import { render } from "./src/index.ts";
+
+const svg = render(points, {
+  width: 800,
+  height: 800,
+  preset: "bead",
+  background: "transparent",
+});
+```
+
+Preset 只改渲染参数，不改 Point 数据：
+
+| Preset | 效果 |
+| --- | --- |
+| `default` | 普通点阵，轻微阴影和高光 |
+| `bead` | 拼豆：整齐网格、统一珠子、有限色板、软阴影和高光 |
+| `dot` | 纯圆点，几乎无阴影，平涂 |
+
+深度会克制地影响 size / opacity / shadow / highlight / 绘制顺序。不要把每个点做成复杂 3D。
+
+## 4. 可调参数
+
+改 Semantic（推荐）：
+
+- 区域 `density` / `importance` / `palette` / `bbox` / `depth`
+- `composition.scale` 整体大小
+- `background.fill` 与背景点密度
+
+改生成：
+
+- `--seed` 可复现随机
+- `--width` `--height` 只影响默认画布像素，不改构图
+
+改渲染：
+
+- `--preset default|bead|dot`
+- `--background` 覆盖画布底色
+
+## 5. 不要做
+
+- 不要直接生成 SVG / path / circle 列表
+- 不要把 Point JSON 塞进 prompt
+- 不要接入具体商业 Vision API 或绑定某个 LLM
+- 不要做 Web UI、上传页、动画、物理粒子、Three.js
+- 不要给每个点随机造色；无参考图时颜色必须来自 region palette，有参考图时颜色必须来自像素
+- 有参考图时不要省略 `--image`
+- 不要把 bbox 写成像素坐标
+
+## 6. 验收
+
+完成后应得到：由大量点组成、能看出原图主体轮廓和主要颜色关系的 SVG。
+
+检查：
+
+1. 同一 seed 结果一致
+2. 改 density，点数量变化
+3. 改 palette，颜色变化
+4. 改 canvas 尺寸，构图不变（归一化坐标不变）
+5. SVG 可直接用浏览器打开
+6. Renderer 无 React、无浏览器 DOM 依赖
+7. Point JSON 可单独保存并再次渲染

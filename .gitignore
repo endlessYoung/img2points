@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# Editor / agent local
+.cursor/
+.idea/
+*.swp
+
+# Architecture working files (interview, IR, layout). Keep the rendered diagram.
+docs/architecture/interview-result.md
+docs/architecture/design-decision.json
+docs/architecture/diagram-ir.json
+docs/architecture/layout-plan.json
+docs/architecture/validation-report.md

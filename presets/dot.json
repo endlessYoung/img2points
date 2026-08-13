@@ -1,0 +1,24 @@
+{
+  "name": "dot",
+  "shapeOverride": "circle",
+  "cornerRadius": 0.5,
+  "shadow": {
+    "enabled": true,
+    "dx": 0.25,
+    "dy": 0.35,
+    "blur": 0.35,
+    "opacity": 0.08
+  },
+  "highlight": {
+    "enabled": false,
+    "opacity": 0,
+    "offset": 0,
+    "scale": 0
+  },
+  "depth": {
+    "size": 0.06,
+    "shadow": 0.12,
+    "opacity": 0.04,
+    "highlight": 0
+  }
+}

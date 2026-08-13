@@ -1,0 +1,316 @@
+{
+  "version": "1.0",
+  "canvas": {
+    "aspect_ratio": 1
+  },
+  "subject": {
+    "type": "person",
+    "description": "close-up of a young woman drinking from a silver can through a white straw, low-angle, orange and cobalt background",
+    "bbox": [0.10, 0.02, 0.78, 0.94]
+  },
+  "composition": {
+    "center": [0.5, 0.48],
+    "scale": 0.96
+  },
+  "background": {
+    "fill": "#0A0A0C",
+    "palette": ["#050506", "#16161A"],
+    "density": 0.1
+  },
+  "regions": [
+    {
+      "id": "bg-orange-upper",
+      "type": "mass",
+      "bbox": [0.00, 0.00, 0.64, 0.48],
+      "density": 0.62,
+      "importance": 0.35,
+      "palette": ["#F54A12", "#FF6B2C", "#E03A00"],
+      "depth": 0.1,
+      "shape": "ellipse"
+    },
+    {
+      "id": "bg-blue-right",
+      "type": "mass",
+      "bbox": [0.50, 0.00, 0.50, 0.56],
+      "density": 0.58,
+      "importance": 0.32,
+      "palette": ["#1A6FE0", "#2B8CFF", "#1558C8"],
+      "depth": 0.1,
+      "shape": "rect"
+    },
+    {
+      "id": "bg-blue-lower-left",
+      "type": "mass",
+      "bbox": [0.00, 0.42, 0.46, 0.50],
+      "density": 0.55,
+      "importance": 0.3,
+      "palette": ["#1558C8", "#1A6FE0", "#0E3E9A"],
+      "depth": 0.1,
+      "shape": "rect"
+    },
+    {
+      "id": "bg-orange-lower-right",
+      "type": "mass",
+      "bbox": [0.46, 0.50, 0.54, 0.50],
+      "density": 0.55,
+      "importance": 0.3,
+      "palette": ["#F54A12", "#E03A00", "#FF6B2C"],
+      "depth": 0.1,
+      "shape": "rect"
+    },
+    {
+      "id": "flower-top-right",
+      "type": "detail",
+      "bbox": [0.70, 0.10, 0.22, 0.22],
+      "density": 0.72,
+      "importance": 0.75,
+      "palette": ["#F7F7F7", "#E8EEF5", "#F54A12"],
+      "depth": 0.22
+    },
+    {
+      "id": "flower-top-center",
+      "type": "detail",
+      "bbox": [0.78, 0.17, 0.07, 0.07],
+      "density": 0.9,
+      "importance": 0.8,
+      "palette": ["#F54A12", "#FF6B2C"],
+      "depth": 0.26
+    },
+    {
+      "id": "flower-bottom-right",
+      "type": "detail",
+      "bbox": [0.72, 0.62, 0.22, 0.22],
+      "density": 0.7,
+      "importance": 0.7,
+      "palette": ["#F7F7F7", "#E8EEF5", "#F54A12"],
+      "depth": 0.22
+    },
+    {
+      "id": "flower-bottom-center",
+      "type": "detail",
+      "bbox": [0.80, 0.70, 0.07, 0.07],
+      "density": 0.9,
+      "importance": 0.8,
+      "palette": ["#F54A12", "#FF6B2C"],
+      "depth": 0.26
+    },
+    {
+      "id": "hair-top",
+      "type": "mass",
+      "bbox": [0.18, 0.00, 0.62, 0.20],
+      "density": 0.86,
+      "importance": 0.72,
+      "palette": ["#0A0A0C", "#14161C", "#1A2740"],
+      "depth": 0.4
+    },
+    {
+      "id": "hair-left",
+      "type": "mass",
+      "bbox": [0.08, 0.08, 0.20, 0.54],
+      "density": 0.84,
+      "importance": 0.7,
+      "palette": ["#0A0A0C", "#1A2740", "#243656"],
+      "depth": 0.42
+    },
+    {
+      "id": "hair-right",
+      "type": "mass",
+      "bbox": [0.70, 0.10, 0.22, 0.50],
+      "density": 0.84,
+      "importance": 0.7,
+      "palette": ["#0A0A0C", "#12141C", "#1A1A22"],
+      "depth": 0.42
+    },
+    {
+      "id": "hair-blue-rim",
+      "type": "mass",
+      "bbox": [0.05, 0.14, 0.12, 0.40],
+      "density": 0.7,
+      "importance": 0.65,
+      "palette": ["#2B8CFF", "#1A6FE0", "#243656"],
+      "depth": 0.48
+    },
+    {
+      "id": "face",
+      "type": "mass",
+      "bbox": [0.22, 0.12, 0.54, 0.52],
+      "density": 0.9,
+      "importance": 0.92,
+      "palette": ["#E8A070", "#F0B48A", "#D4895C"],
+      "depth": 0.62
+    },
+    {
+      "id": "face-cool-shadow",
+      "type": "mass",
+      "bbox": [0.20, 0.16, 0.22, 0.46],
+      "density": 0.72,
+      "importance": 0.8,
+      "palette": ["#7BA3C9", "#8B7AAD", "#6A8BB0"],
+      "depth": 0.66
+    },
+    {
+      "id": "forehead-highlight",
+      "type": "mass",
+      "bbox": [0.34, 0.12, 0.30, 0.16],
+      "density": 0.7,
+      "importance": 0.78,
+      "palette": ["#FFE7C4", "#FFD9A0", "#FFF6E0"],
+      "depth": 0.7
+    },
+    {
+      "id": "left-brow",
+      "type": "detail",
+      "bbox": [0.26, 0.26, 0.16, 0.05],
+      "density": 0.95,
+      "importance": 0.95,
+      "palette": ["#0A0A0C", "#1A1410"],
+      "depth": 0.82
+    },
+    {
+      "id": "right-brow",
+      "type": "detail",
+      "bbox": [0.50, 0.28, 0.16, 0.05],
+      "density": 0.95,
+      "importance": 0.95,
+      "palette": ["#0A0A0C", "#1A1410"],
+      "depth": 0.82
+    },
+    {
+      "id": "left-eye",
+      "type": "detail",
+      "bbox": [0.28, 0.32, 0.15, 0.11],
+      "density": 1,
+      "importance": 1,
+      "palette": ["#5C3317", "#3D2214", "#8B5A2B"],
+      "depth": 0.9
+    },
+    {
+      "id": "right-eye",
+      "type": "detail",
+      "bbox": [0.50, 0.34, 0.15, 0.11],
+      "density": 1,
+      "importance": 1,
+      "palette": ["#5C3317", "#3D2214", "#8B5A2B"],
+      "depth": 0.9
+    },
+    {
+      "id": "left-pupil",
+      "type": "detail",
+      "bbox": [0.33, 0.35, 0.055, 0.055],
+      "density": 1,
+      "importance": 1,
+      "palette": ["#0D0D0D"],
+      "depth": 0.94
+    },
+    {
+      "id": "right-pupil",
+      "type": "detail",
+      "bbox": [0.55, 0.37, 0.055, 0.055],
+      "density": 1,
+      "importance": 1,
+      "palette": ["#0D0D0D"],
+      "depth": 0.94
+    },
+    {
+      "id": "eye-highlights",
+      "type": "detail",
+      "bbox": [0.30, 0.33, 0.32, 0.04],
+      "density": 0.45,
+      "importance": 1,
+      "palette": ["#FFFFFF"],
+      "depth": 0.98
+    },
+    {
+      "id": "nose",
+      "type": "mass",
+      "bbox": [0.40, 0.38, 0.14, 0.16],
+      "density": 0.88,
+      "importance": 0.9,
+      "palette": ["#D4895C", "#C47850", "#E8A070"],
+      "depth": 0.78
+    },
+    {
+      "id": "nose-highlight",
+      "type": "detail",
+      "bbox": [0.44, 0.40, 0.07, 0.08],
+      "density": 0.8,
+      "importance": 0.92,
+      "palette": ["#FFE7C4", "#FFFFFF"],
+      "depth": 0.86
+    },
+    {
+      "id": "lips",
+      "type": "detail",
+      "bbox": [0.36, 0.52, 0.22, 0.10],
+      "density": 0.95,
+      "importance": 1,
+      "palette": ["#E8908A", "#D47070", "#C45A62"],
+      "depth": 0.88
+    },
+    {
+      "id": "straw",
+      "type": "mass",
+      "bbox": [0.385, 0.56, 0.045, 0.22],
+      "density": 0.95,
+      "importance": 0.9,
+      "palette": ["#F5F5F5", "#E8E8E8"],
+      "depth": 0.92,
+      "shape": "rect"
+    },
+    {
+      "id": "hand",
+      "type": "mass",
+      "bbox": [0.10, 0.68, 0.24, 0.28],
+      "density": 0.82,
+      "importance": 0.78,
+      "palette": ["#E8A070", "#D4895C", "#C47850"],
+      "depth": 0.72
+    },
+    {
+      "id": "can",
+      "type": "mass",
+      "bbox": [0.24, 0.70, 0.28, 0.26],
+      "density": 0.88,
+      "importance": 0.85,
+      "palette": ["#D8DCE0", "#A8B0B8", "#6A7A88"],
+      "depth": 0.74,
+      "shape": "rect"
+    },
+    {
+      "id": "can-rim",
+      "type": "edge",
+      "bbox": [0.26, 0.68, 0.24, 0.08],
+      "density": 0.8,
+      "importance": 0.88,
+      "palette": ["#F4F7FA", "#A8B0B8"],
+      "depth": 0.8
+    },
+    {
+      "id": "can-shine",
+      "type": "detail",
+      "bbox": [0.30, 0.74, 0.08, 0.16],
+      "density": 0.75,
+      "importance": 0.86,
+      "palette": ["#F4F7FA", "#4A90C0"],
+      "depth": 0.84
+    },
+    {
+      "id": "left-earring",
+      "type": "detail",
+      "bbox": [0.16, 0.46, 0.05, 0.07],
+      "density": 0.85,
+      "importance": 0.8,
+      "palette": ["#E8C44A", "#D4A017"],
+      "depth": 0.86
+    },
+    {
+      "id": "right-earring",
+      "type": "detail",
+      "bbox": [0.74, 0.48, 0.05, 0.07],
+      "density": 0.85,
+      "importance": 0.8,
+      "palette": ["#E8C44A", "#D4A017"],
+      "depth": 0.86
+    }
+  ]
+}
