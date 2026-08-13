@@ -1,16 +1,19 @@
 <p align="center">
-  <img src="examples/portrait.png" alt="img2points bead portrait" width="280" />
+  <img src="examples/gallery-portrait.png" alt="Original vs bead vs dot" width="920" />
 </p>
 
 <h1 align="center">img2points</h1>
 
 <p align="center">
-  Turn a photo into deterministic pointillism or bead-art SVG.<br />
+  <b>Turn a photo into deterministic pointillism or bead-art SVG.</b><br />
   把照片变成可复现的点阵或拼豆 SVG。
 </p>
 
 <p align="center">
-  <a href="#中文">中文</a> · <a href="#english">English</a>
+  <a href="#gallery">Gallery</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#中文">中文</a> ·
+  <a href="#english">English</a>
 </p>
 
 <p align="center">
@@ -23,10 +26,88 @@
 </p>
 
 ```text
-Image → Point JSON → SVG / PNG / interactive HTML
+Image  →  Point JSON  →  SVG / PNG / interactive HTML
+              ↑
+     optional Semantic JSON (density only)
 ```
 
 Pixel colors come from the photo. The same seed always produces the same points.
+
+## Gallery
+
+Same portrait, same seed, two presets.
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="examples/portrait-reference.png" width="240" alt="Original portrait" /><br />
+      <sub><b>Original</b></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="examples/portrait.png" width="240" alt="Bead preset output" /><br />
+      <sub><b>Bead</b> · grid · limited palette</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="examples/portrait-dot.png" width="240" alt="Dot preset output" /><br />
+      <sub><b>Dot</b> · scatter · closer likeness</sub>
+    </td>
+  </tr>
+</table>
+
+Semantic-only example (no photo — palette colors, abstract composition):
+
+<p align="center">
+  <img src="examples/cat-bead.png" alt="Cat bead art from Semantic JSON" width="360" />
+  <br />
+  <sub>examples/semantic.json → <code>--preset bead</code></sub>
+</p>
+
+Interactive lens page (magnify near the pointer): [examples/portrait-interactive.html](examples/portrait-interactive.html)
+
+## Architecture
+
+<p align="center">
+  <a href="docs/architecture/img2points-pipeline.html">
+    <img src="docs/architecture/pipeline.png" alt="img2points project structure and pipeline" width="920" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Interactive version: <a href="docs/architecture/img2points-pipeline.html">docs/architecture/img2points-pipeline.html</a></sub>
+</p>
+
+## Features
+
+<table>
+  <tr>
+    <td>
+      <b>Pixel sampling</b><br />
+      <sub>PNG / JPEG colors and silhouette</sub>
+    </td>
+    <td>
+      <b>Deterministic</b><br />
+      <sub>Same seed → same Point JSON</sub>
+    </td>
+    <td>
+      <b>Three presets</b><br />
+      <sub><code>default</code> · <code>bead</code> · <code>dot</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <b>Normalized coords</b><br />
+      <sub>Resize the canvas, keep composition</sub>
+    </td>
+    <td>
+      <b>Re-render later</b><br />
+      <sub>Save Point JSON, swap preset anytime</sub>
+    </td>
+    <td>
+      <b>Three outputs</b><br />
+      <sub>SVG · PNG · interactive HTML</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -46,29 +127,38 @@ cd img2points
 npm install
 ```
 
-### 用法
-
-还原原图用 `dot`；拼豆网格用 `bead`（整齐格子、统一珠子、有限色板）。
+### 快速开始
 
 ```bash
-# 照片 → 圆点 SVG
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --out examples/portrait.svg --points examples/portrait-points.json
+# 照片 → 拼豆 PNG
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --png out-bead.png
 
-# 照片 → 拼豆
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --out examples/portrait.svg --points examples/portrait-points.json
+# 照片 → 圆点 PNG（更接近原图）
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --width 800 --png out-dot.png
+```
+
+### 用法
+
+```bash
+# 照片 → 圆点 SVG + Point JSON
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --out examples/portrait-dot.svg --points examples/portrait-points.json
+
+# 照片 → 拼豆 SVG / PNG / 交互页
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 \
+  --out examples/portrait.svg --points examples/portrait-points.json \
+  --png examples/portrait.png --html examples/portrait-interactive.html
 
 # 仅 Semantic JSON（无照片，抽象色块）
-npx tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --points examples/points.json
+npx tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --png examples/cat-bead.png
 
 # 已有 Point JSON 再渲染
 npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --out examples/portrait.svg
 
 # SVG → PNG
 npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
-
-# 拼豆透镜页（鼠标附近局部放大）
-npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --html examples/portrait-interactive.html
 ```
+
+### CLI
 
 | 参数 | 说明 |
 | --- | --- |
@@ -96,8 +186,6 @@ npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --h
 
 点坐标是归一化的，改画布尺寸不会改变构图。同一份 Point JSON 可以反复渲染成不同尺寸或 preset。
 
-架构图：[`docs/architecture/img2points-pipeline.html`](docs/architecture/img2points-pipeline.html)
-
 ```bash
 npm test
 ```
@@ -120,29 +208,38 @@ cd img2points
 npm install
 ```
 
-### Usage
-
-Use `dot` for likeness. Use `bead` for a regular fuse-bead grid (uniform rounded squares, limited palette).
+### Quick start
 
 ```bash
-# Photo → dotted SVG
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --out examples/portrait.svg --points examples/portrait-points.json
+# Photo → bead PNG
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --png out-bead.png
 
-# Photo → beads
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --out examples/portrait.svg --points examples/portrait-points.json
+# Photo → dotted PNG (closer likeness)
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --width 800 --png out-dot.png
+```
+
+### Usage
+
+```bash
+# Photo → dotted SVG + Point JSON
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --out examples/portrait-dot.svg --points examples/portrait-points.json
+
+# Photo → bead SVG / PNG / lens page
+npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 \
+  --out examples/portrait.svg --points examples/portrait-points.json \
+  --png examples/portrait.png --html examples/portrait-interactive.html
 
 # Semantic JSON only (no photo; abstract color masses)
-npx tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --points examples/points.json
+npx tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --png examples/cat-bead.png
 
 # Re-render from Point JSON
 npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --out examples/portrait.svg
 
 # SVG → PNG
 npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
-
-# Bead lens page (magnify near the pointer)
-npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --html examples/portrait-interactive.html
 ```
+
+### CLI
 
 | Flag | Meaning |
 | --- | --- |
@@ -169,8 +266,6 @@ npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --h
 | `dot` | Flat circles, closer to the photo |
 
 Point coordinates are normalized, so changing canvas size does not change composition. The same Point JSON can be re-rendered at another size or preset.
-
-Architecture diagram: [`docs/architecture/img2points-pipeline.html`](docs/architecture/img2points-pipeline.html)
 
 ```bash
 npm test
