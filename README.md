@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="examples/gallery-portrait.png" alt="Original vs bead vs dot" width="920" />
+  <img src="examples/portrait.png" alt="Bead preset portrait" width="360" />
 </p>
 
 <h1 align="center">img2points</h1>
