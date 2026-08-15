@@ -54,14 +54,6 @@ Same portrait, same seed, two presets.
   </tr>
 </table>
 
-Semantic-only example (no photo — palette colors, abstract composition):
-
-<p align="center">
-  <img src="examples/cat-bead.png" alt="Cat bead art from Semantic JSON" width="360" />
-  <br />
-  <sub>examples/semantic.json → <code>--preset bead</code></sub>
-</p>
-
 Interactive lens page (magnify near the pointer): [examples/portrait-interactive.html](examples/portrait-interactive.html)
 
 ## Architecture
@@ -76,6 +68,14 @@ Interactive lens page (magnify near the pointer): [examples/portrait-interactive
   <sub>Interactive version: <a href="docs/architecture/img2points-pipeline.html">docs/architecture/img2points-pipeline.html</a></sub>
 </p>
 
+```text
+Image  →  Point JSON  →  Renderer  →  SVG / PNG / HTML
+              ↑
+     optional Semantic overlay (scatter density only)
+```
+
+`--layout` 决定怎么采样（`scatter` 散点 / `bead` 网格），`--preset` 只改看起来像什么。细节见 [SKILL.md](SKILL.md)、[docs/sampling-field.md](docs/sampling-field.md)、[docs/render-system.md](docs/render-system.md)。
+
 ## Features
 
 <table>
@@ -89,8 +89,8 @@ Interactive lens page (magnify near the pointer): [examples/portrait-interactive
       <sub>Same seed → same Point JSON</sub>
     </td>
     <td>
-      <b>Three presets</b><br />
-      <sub><code>default</code> · <code>bead</code> · <code>dot</code></sub>
+      <b>Layout ≠ preset</b><br />
+      <sub><code>--layout</code> samples; <code>--preset</code> styles</sub>
     </td>
   </tr>
   <tr>
@@ -113,9 +113,9 @@ Interactive lens page (magnify near the pointer): [examples/portrait-interactive
 
 ## 中文
 
-把一张 PNG/JPEG 变成圆点点阵或拼豆风格的矢量图，也可导出 PNG，以及带局部放大的交互页面。
+把一张 PNG/JPEG 变成圆点点阵或拼豆风格的矢量图，也可导出 PNG，以及带局部放大的交互页面。这是一个 **图片技能**：颜色和轮廓来自 `--image`，不要用一句话去生成图。
 
-Semantic JSON 可选：在 `--layout scatter` 下用来提高眼睛、嘴唇、文字等区域的点密度。`--layout bead` 忽略 regions。`composition` 只在不传图片时生效。不传图片、只传 Semantic 时，颜色来自调色板，适合抽象构图。
+Semantic JSON **可选**。有照片时它只在 `--layout scatter` 下加密眼睛、嘴唇、文字等区域；`--layout bead` 忽略 regions。模型只准写 Semantic，不准直接出 SVG 或逐点。
 
 ### 安装
 
@@ -148,8 +148,9 @@ npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 
   --out examples/portrait.svg --points examples/portrait-points.json \
   --png examples/portrait.png --html examples/portrait-interactive.html
 
-# 仅 Semantic JSON（无照片，抽象色块）
-npx tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --png examples/cat-bead.png
+# 照片 + Semantic 密度 overlay（仅 scatter）
+npx tsx src/cli.ts --image examples/portrait-reference.png examples/portrait-semantic.json \
+  --preset dot --layout scatter --seed 42 --out examples/portrait-dot.svg
 
 # 已有 Point JSON 再渲染
 npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --out examples/portrait.svg
@@ -175,6 +176,9 @@ npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
 | `--html` | 写出交互 HTML |
 | `--from-points` | 从已有 Point JSON 渲染 |
 | `--from-svg` | 已有 SVG 转 PNG |
+| `--inspect` | 调试：打印点数 / region / layer |
+| `--validate` | 调试：校验 Semantic 或 Point JSON |
+| `--viewer` | 调试：缩放、拖拽、显隐 layer（不是产品页） |
 
 ### Preset
 
@@ -194,9 +198,9 @@ npm test
 
 ## English
 
-Turn a PNG/JPEG into dotted pointillism or fuse-bead SVG. You can also export PNG, or an HTML page with local magnification near the pointer.
+Turn a PNG/JPEG into dotted pointillism or fuse-bead SVG. You can also export PNG, or an HTML page with local magnification near the pointer. This skill is **image-in**: colors and silhouette come from `--image`. Do not generate pictures from a text prompt.
 
-Semantic JSON is optional: with `--layout scatter` it only boosts density in regions like eyes, lips, or type. `--layout bead` ignores regions. `composition` applies only without a photo. Without a photo, colors come from palettes — useful for abstract compositions.
+Semantic JSON is optional. With a photo it only boosts density (eyes, lips, type) under `--layout scatter`. `--layout bead` ignores regions. The model may write Semantic JSON; it must not emit SVG or individual points.
 
 ### Install
 
@@ -229,8 +233,9 @@ npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 
   --out examples/portrait.svg --points examples/portrait-points.json \
   --png examples/portrait.png --html examples/portrait-interactive.html
 
-# Semantic JSON only (no photo; abstract color masses)
-npx tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --png examples/cat-bead.png
+# Photo + Semantic density overlay (scatter only)
+npx tsx src/cli.ts --image examples/portrait-reference.png examples/portrait-semantic.json \
+  --preset dot --layout scatter --seed 42 --out examples/portrait-dot.svg
 
 # Re-render from Point JSON
 npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --out examples/portrait.svg
@@ -256,6 +261,9 @@ npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
 | `--html` | Write interactive HTML |
 | `--from-points` | Render an existing Point JSON |
 | `--from-svg` | Convert an existing SVG to PNG |
+| `--inspect` | Debug: print point / region / layer counts |
+| `--validate` | Debug: check Semantic or Point JSON |
+| `--viewer` | Debug: zoom, pan, hide layers (not a product UI) |
 
 ### Presets
 
