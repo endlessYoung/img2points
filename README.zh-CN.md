@@ -6,7 +6,9 @@
 
 <p align="center">
   <b>Turn a photo into deterministic pointillism or bead-art SVG.</b><br />
-  把照片变成可复现的点阵或拼豆 SVG。
+  把照片变成可复现的点阵或拼豆 SVG。<br />
+  <b>No vision model required — text-only, non-multimodal models can generate too.</b><br />
+  不需要视觉大模型，非多模态也可以生成。
 </p>
 
 <p align="center">
@@ -27,6 +29,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/endlessYoung/img2points?color=blue" alt="License" /></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D20-339933?logo=nodedotjs&logoColor=white" alt="Node.js" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <img src="https://img.shields.io/badge/vision%20model-not%20required-8b5cf6" alt="No vision model required" />
   <img src="https://img.shields.io/badge/output-SVG%20%7C%20PNG%20%7C%20HTML-22d3ee" alt="Output formats" />
   <a href="https://github.com/endlessYoung/img2points/issues"><img src="https://img.shields.io/github/issues/endlessYoung/img2points" alt="Issues" /></a>
 </p>
@@ -34,13 +37,18 @@
 > **img2points 不是一次性的图片滤镜，而是一条可保存、可审计、可重放的视觉编译管线。**
 >
 > 它将 PNG/JPEG 编译为稳定的 **Visual Point IR**，再交给不同渲染器输出点彩、拼豆、PNG 或交互式 HTML。
+>
+> **不需要视觉大模型，也不需要多模态 API。** 纯文本模型只要调用 CLI；读图、取色、铺点和写出 SVG 都由代码完成。
 
 ## 为什么选择 img2points
 
 传统的“图片转点阵”脚本往往把采样、随机布局和最终样式绑死在一次渲染里：换尺寸、换材质、换输出格式都要重新读图，结果也难以精确复现。**img2points 用确定性 seed 与渲染无关的 Point IR 解开这层耦合，让一次采样成为可持续复用的视觉资产。**
 
+**不需要视觉大模型，非多模态也可以生成。** 纯文本模型只要调用 CLI；读图、取色、铺点和写出 SVG 都由代码完成，模型不必“看见”照片。
+
 | 核心能力                           | 带来的价值                                                                                      |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **不需要视觉 / 多模态模型**        | 文本模型即可驱动。CLI 自己读取 PNG/JPEG，模型不用看图。                                         |
 | **Deterministic by design**        | 相同输入、配置、版本与 seed 生成相同 Point JSON，适合版本管理、自动化流水线与视觉回归。         |
 | **Visual Point IR**                | 将归一化坐标、像素颜色、深度与形状保存为独立数据；IR 生成后，重渲染不再读取原图。             |
 | **Image-faithful sampling**        | 直接从 PNG/JPEG 采样颜色，并结合局部边缘信息组织点位，不依赖提示词猜测画面。                    |
@@ -60,6 +68,7 @@
 | 输出     | SVG、PNG、Point JSON、交互式 HTML、Debug Viewer |
 | 可复现性 | Seeded sampling + stable normalized IR          |
 | 运行环境 | Node.js 20+ / TypeScript 5.x                    |
+| 模型要求 | 纯文本 LLM 即可，不需要视觉 / 多模态能力        |
 
 ## 效果展示
 
@@ -351,7 +360,7 @@ writeFileSync("out/portrait.svg", svg ?? "");
 2. **Determinism over accidental beauty** — 随机性必须受 seed 控制，结果必须可以重放。
 3. **Pixels decide color** — 有参考图时，真实像素决定颜色，采样只决定点落在哪里。
 4. **Renderers never generate points** — Renderer 只读 Visual IR，不拥有采样逻辑，也不回读图片。
-5. **LLM describes; code constructs** — 模型可以描述结构，但几何、点位、取色与渲染始终由代码完成。
+5. **不需要视觉大模型** — 纯文本模型即可调用 CLI。几何、点位、取色与渲染始终由代码完成，模型不必看见照片。
 
 ## 项目结构
 
