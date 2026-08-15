@@ -7,6 +7,17 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "bin": {
+    "img2points": "bin/img2points.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "presets",
+    "schema",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "render": "tsx src/cli.ts",
     "example": "tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --points examples/points.json",
@@ -16,7 +27,19 @@
   "engines": {
     "node": ">=20"
   },
+  "keywords": [
+    "svg",
+    "pointillism",
+    "bead-art",
+    "image",
+    "cli",
+    "renderer"
+  ],
   "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/endlessYoung/img2points.git"
@@ -27,12 +50,12 @@
   "homepage": "https://github.com/endlessYoung/img2points#readme",
   "devDependencies": {
     "@types/node": "^24.2.0",
-    "tsx": "^4.20.3",
     "typescript": "^5.9.2"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "jpeg-js": "^0.4.4",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "tsx": "^4.20.3"
   }
 }

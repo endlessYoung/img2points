@@ -44,15 +44,15 @@ const DENSITY_MODES = new Set<DensityMode>(["uniform", "semantic"]);
 
 function printHelp(): void {
   const text = `
-img2points — Image + Semantic JSON → Point JSON → SVG
+img2points — Image → Point JSON → SVG
 
 Usage:
-  npx tsx src/cli.ts --image photo.png [semantic.json] [options]
-  npx tsx src/cli.ts <semantic.json> [options]
-  npx tsx src/cli.ts --from-svg <file.svg> --png <file.png>
-  npx tsx src/cli.ts --inspect <points.json>
-  npx tsx src/cli.ts --validate <semantic.json|points.json>
-  npx tsx src/cli.ts --from-points <points.json> --viewer <file.html>
+  npx img2points --image photo.png [options]
+  npx img2points --from-points <points.json> [options]
+  npx img2points --from-svg <file.svg> --png <file.png>
+  npx img2points --inspect <points.json>
+  npx img2points --validate <points.json>
+  npx img2points --from-points <points.json> --viewer <file.html>
 
 Options:
   --image <file>           Sample colors and silhouette from a PNG/JPEG
@@ -63,14 +63,12 @@ Options:
   --points <file.json>     Write Point JSON
   --from-points <file.json>  Re-render an existing Point JSON
   --inspect <file.json>    Print Point JSON counts (debug)
-  --validate <file.json>   Check Semantic or Point JSON (debug)
+  --validate <file.json>   Check Point JSON (debug)
   --viewer <file.html>     Debug HTML: zoom, pan, layers, regions
   --preset default|bead|dot   SVG renderer look (bead = rounded-square beads, no pooling)
   --layout scatter|bead       Image sampling layout (independent of preset)
   --target-points <n>      Image mode point count (scatter 11000 / bead 6400)
   --total-points <n>       Sampling budget (alias of --target-points)
-  --density-mode uniform|semantic   uniform = covering grid; semantic = covering grid plus extras on important regions
-  --preserve-edges <true|false>     Semantic mode only. Default true
   --background <color|transparent>
 `.trim();
   console.log(text);

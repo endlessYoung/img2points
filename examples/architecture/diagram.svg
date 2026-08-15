@@ -56,40 +56,30 @@
   <g id="nodes">
     <g id="n-image" filter="url(#soft-shadow)">
       <rect x="72" y="140" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
-      <rect x="88" y="162" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
     </g>
     <g id="n-decoder" filter="url(#soft-shadow)">
       <rect x="432" y="140" width="220" height="64" rx="12" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.75"/>
-      <rect x="448" y="160" width="16" height="16" rx="4" fill="none" stroke="#0071E3" stroke-width="1.5"/>
     </g>
     <g id="n-sampler" filter="url(#soft-shadow)">
       <rect x="792" y="140" width="220" height="64" rx="12" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.75"/>
-      <rect x="808" y="160" width="16" height="16" rx="4" fill="none" stroke="#0071E3" stroke-width="1.5"/>
     </g>
     <g id="n-ir" filter="url(#soft-shadow)">
       <rect x="1152" y="136" width="240" height="72" rx="12" fill="#F5F4FF" stroke="#5E5CE6" stroke-width="2"/>
-      <ellipse cx="1174" cy="162" rx="9" ry="4" fill="none" stroke="#5E5CE6" stroke-width="1.4"/>
-      <path d="M1165 162 V178 C1165 181 1183 181 1183 178 V162" fill="none" stroke="#5E5CE6" stroke-width="1.4"/>
     </g>
     <g id="n-renderer" filter="url(#soft-shadow)">
       <rect x="1532" y="140" width="220" height="64" rx="12" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.75"/>
-      <rect x="1548" y="160" width="16" height="16" rx="4" fill="none" stroke="#0071E3" stroke-width="1.5"/>
     </g>
     <g id="n-svg" filter="url(#soft-shadow)">
       <rect x="1892" y="140" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
-      <rect x="1908" y="162" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
     </g>
     <g id="n-png" filter="url(#soft-shadow)">
       <rect x="2252" y="140" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
-      <rect x="2268" y="162" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
     </g>
     <g id="n-html" filter="url(#soft-shadow)">
       <rect x="1892" y="288" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
-      <rect x="1908" y="310" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
     </g>
     <g id="n-points" filter="url(#soft-shadow)">
       <rect x="1162" y="288" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
-      <rect x="1178" y="310" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
     </g>
   </g>
 
