@@ -28,7 +28,7 @@ test("region generation writes palette meta without changing point fields", () =
     generator: GENERATOR_ID,
   });
   const keys = Object.keys(doc.points[0] ?? {});
-  assert.deepEqual(keys, ["x", "y", "size", "color", "opacity", "depth", "rotation", "shape", "region", "layer", "weight"]);
+  assert.deepEqual(keys, ["id", "x", "y", "color", "size", "opacity", "layer", "semantic", "region", "importance", "style"]);
   assert.equal(typeof doc.points[0]?.region, "string");
 });
 

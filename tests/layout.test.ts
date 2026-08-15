@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PRESET_LAYOUT_DEFAULT_WARNING, resolveLayout } from "../src/layout.ts";
 import { defaultSemantic, generateBeadGrid, generatePoints, generateScatterPoints } from "../src/point-generator.ts";
+import { visualShape } from "../src/representation/visual-ir.ts";
 import {
   COMPOSITION_IMAGE_WARNING,
   LAYOUT_WITHOUT_IMAGE_WARNING,
@@ -77,8 +78,8 @@ test("scatter and bead generators stay independent entry points", () => {
   const bead = generateBeadGrid(raster, { seed: 4, targetPoints: 64 });
   assert.ok(scatter.points.length > 0);
   assert.equal(bead.points.length, 64);
-  assert.ok(bead.points.every((point) => point.shape === "rounded-square"));
-  assert.ok(scatter.points.every((point) => point.shape === "circle"));
+  assert.ok(bead.points.every((point) => visualShape(point) === "rounded-square"));
+  assert.ok(scatter.points.every((point) => visualShape(point) === "circle"));
 });
 
 test("warns that composition is ignored on the image path", () => {

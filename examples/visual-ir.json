@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "canvas": {
+    "width": 800,
+    "height": 800,
+    "background": "#F4EFE6"
+  },
+  "seed": 42,
+  "points": [
+    {
+      "id": "p0",
+      "x": 0.46,
+      "y": 0.38,
+      "color": "#E4A45A",
+      "size": 0.018,
+      "opacity": 0.96,
+      "layer": "mass",
+      "semantic": "face",
+      "region": "face",
+      "importance": 0.92,
+      "style": {
+        "shape": "circle",
+        "rotation": 6,
+        "depth": 0.78
+      }
+    },
+    {
+      "id": "p1",
+      "x": 0.41,
+      "y": 0.36,
+      "color": "#1A1A1E",
+      "size": 0.01,
+      "opacity": 1,
+      "layer": "detail",
+      "semantic": "eye",
+      "region": "left-eye",
+      "importance": 0.98,
+      "style": {
+        "shape": "circle",
+        "rotation": -4,
+        "depth": 0.88
+      }
+    },
+    {
+      "id": "p2",
+      "x": 0.82,
+      "y": 0.18,
+      "color": "#E8E0D2",
+      "size": 0.022,
+      "opacity": 0.7,
+      "layer": "background",
+      "semantic": "background",
+      "region": "background",
+      "importance": 0.15,
+      "style": {
+        "shape": "circle",
+        "rotation": 0,
+        "depth": 0.12
+      }
+    }
+  ],
+  "meta": {
+    "layout": "region",
+    "colorSource": "palette",
+    "generator": "img2points@1.x"
+  }
+}

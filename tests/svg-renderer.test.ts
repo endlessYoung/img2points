@@ -6,6 +6,7 @@ import test from "node:test";
 import { generatePoints } from "../src/point-generator.ts";
 import { exportHtml, exportPng, renderSvg } from "../src/output.ts";
 import { render } from "../src/svg-renderer.ts";
+import { createPoint } from "../src/representation/visual-ir.ts";
 import type { PointDocument, RendererPreset, SemanticDocument } from "../src/types.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -108,16 +109,15 @@ function fixtureDoc(): PointDocument {
     canvas: { width: 100, height: 100, background: "transparent" },
     seed: 1,
     points: [
-      {
+      createPoint({
+        id: "p0",
         x: 0.5,
         y: 0.5,
         size: 0.2,
         color: "#FF0000",
         opacity: 1,
-        depth: 0.5,
-        rotation: 0,
-        shape: "circle",
-      },
+        style: { depth: 0.5, rotation: 0, shape: "circle" },
+      }),
     ],
   };
 }

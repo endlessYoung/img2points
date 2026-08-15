@@ -52,7 +52,19 @@ npx tsx src/cli.ts --image photo.png semantic.json --preset dot --seed 42 --out 
 npx tsx src/cli.ts --image photo.png --preset dot --out output.svg
 ```
 
-还原原图请用 `--preset dot`。拼豆外观用 `--preset bead`。拼豆网格（整齐格子、单元格均色、吸附色板）用 `--layout bead`。
+还原原图请用 `--preset dot`。拼豆外观用 `--preset bead`（核心 SVG renderer 的圆角方珠）。拼豆网格（整齐格子、单元格均色、吸附色板）用 `--layout bead`。
+
+独立 **Bead Art Renderer**（网格吸附 + 圆形珠 + 有限色板，不走核心 SVG renderer）：
+
+```bash
+npx tsx src/cli.ts --image photo.png --layout bead --renderer bead --grid-size 20 --bead-radius 0.45 --out out/bead-art.svg --png out/bead-art.png
+```
+
+或跑 demo：
+
+```bash
+npm run bead-art
+```
 
 ```bash
 npx tsx src/cli.ts --image photo.png --preset bead --out output.svg
@@ -154,6 +166,19 @@ palette 只取画面里真实出现的 2–4 个 hex，不要编造渐变色。
 
 调用 `generatePoints(semantic, { seed, width, height })`。
 
+默认 `densityMode: "uniform"`，保持当前网格采样。语义驱动采样在底图铺满的前提下，给脸、五官、边缘等特殊区域**额外加点**，不从背景抽点：
+
+```ts
+generatePoints(semantic, {
+  seed: 42,
+  totalPoints: 10000,
+  densityMode: "semantic",
+  preserveEdges: true,
+});
+```
+
+脸 `importance = 1.0` 会更密、更具体；背景 `importance = 0.2` 仍保留覆盖。输出仍是 Visual Point IR。
+
 不要手写、不要让模型输出几千个 point。
 
 Point 坐标是归一化的：
@@ -164,23 +189,31 @@ x = 0.5, y = 0.5  → 画布中心
 
 画布像素尺寸只存在 `canvas.width/height`，不进入点坐标。同一份 Point JSON 可以渲染成 400 / 800 / 1920。
 
-字段：必填 `x y size color opacity shape rotation depth`；可选 `region layer weight metadata`。Renderer 只消费几何和颜色，忽略语义字段。Schema：[schema/points.schema.json](schema/points.schema.json)。
+字段：必填 `id x y color size opacity style`；可选 `layer semantic region importance metadata`。`style` 是渲染无关外观（shape / rotation / depth），SVG、Canvas、Particle renderer 都读它。`semantic` 是视觉对象，`region` 是空间区域，`importance` 给后续采样密度用。Renderer 不直接生成点，只消费 Visual IR。Schema：[schema/visual-ir.schema.json](schema/visual-ir.schema.json)。示例：[examples/visual-ir.json](examples/visual-ir.json)。
 
-新生成的文档带可选文档级 `meta`（`layout` / `colorSource` / `generator`）。region / scatter 路径会给点写上 `region` / `layer` / `weight`；bead 网格和旧 Point JSON 可以没有这些字段，`--from-points` 仍能渲染。Bead 网格会记录 `seed`，但几何不消费它。`--from-points` 未写 `--preset` 且 `meta.layout` 为 `bead` 时，默认用 bead 外观。
+新生成的文档带可选文档级 `meta`（`layout` / `colorSource` / `generator`）。region / scatter 路径会给点写上 `region` / `layer` / `semantic` / `importance`；bead 网格可以没有这些字段。旧 Point JSON（顶层 `depth/shape/rotation/weight`）在 `--from-points` 时会被 lift 成 Visual IR 再渲染。Bead 网格会记录 `seed`，但几何不消费它。`--from-points` 未写 `--preset` 且 `meta.layout` 为 `bead` 时，默认用 bead 外观。
 
 随机必须带 `seed`。相同 Semantic + 相同 seed → 相同 Point JSON。
 
 ## 3. SVG 由 Renderer 生成
 
+Renderer 只读 VisualScene，不生成 Point。接口是 `render(scene): Output`。当前实现是 SVG Renderer；Canvas / Particle 已留位。
+
 ```ts
-import { render } from "./src/index.ts";
+import { createSvgRenderer, render } from "./src/index.ts";
 
 const svg = render(points, {
   width: 800,
   height: 800,
   preset: "bead",
   background: "transparent",
+  pointSize: 1,
+  animation: false,
+  style: "bead",
 });
+
+const output = createSvgRenderer().render(points, { style: "bead" });
+// output.kind === "svg", output.content is the SVG string
 ```
 
 也可注入 preset，不必读盘：`render(points, { preset: "custom", presets: { custom } })`。风格轴 `material` / `shape` / `lighting` 可组合，不必再加新的 named preset。`--preset bead|dot|default` 仍是快捷方式，画面不变。详见 [docs/render-system.md](docs/render-system.md)。

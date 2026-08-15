@@ -12,7 +12,11 @@ import { validateInputJson } from "./validate-input.ts";
 import { makeDebugViewerHtml } from "./debug-viewer.ts";
 import { warnSemanticUsage } from "./semantic-usage.ts";
 import { exportHtml, exportPng, renderSvg } from "./output.ts";
-import type { PointDocument, PointLayout, PresetName, SemanticDocument } from "./types.ts";
+import { toVisualScene } from "./representation/visual-ir.ts";
+import { createBeadArtRenderer } from "./renderer/bead/index.ts";
+import type { DensityMode, PointDocument, PointLayout, PresetName, SemanticDocument } from "./types.ts";
+
+export type CliRendererId = "svg" | "bead";
 
 export interface CliOptions {
   input?: string;
@@ -26,6 +30,9 @@ export interface CliOptions {
   height?: number;
   background?: string;
   targetPoints?: number;
+  totalPoints?: number;
+  densityMode?: DensityMode;
+  preserveEdges?: boolean;
   layout?: PointLayout;
   fromSvg?: string;
   png?: string;
@@ -33,10 +40,15 @@ export interface CliOptions {
   inspect?: string;
   validate?: string;
   viewer?: string;
+  renderer?: CliRendererId;
+  gridSize?: number;
+  beadRadius?: number;
 }
 
 const PRESETS = new Set<PresetName>(["default", "bead", "dot"]);
 const LAYOUTS = new Set<PointLayout>(["scatter", "bead"]);
+const DENSITY_MODES = new Set<DensityMode>(["uniform", "semantic"]);
+const RENDERERS = new Set<CliRendererId>(["svg", "bead"]);
 
 function printHelp(): void {
   const text = `
@@ -61,9 +73,15 @@ Options:
   --inspect <file.json>    Print Point JSON counts (debug)
   --validate <file.json>   Check Semantic or Point JSON (debug)
   --viewer <file.html>     Debug HTML: zoom, pan, layers, regions
-  --preset default|bead|dot   Render style only
+  --preset default|bead|dot   SVG renderer look only (does not select bead-art)
+  --renderer svg|bead         Independent renderer. bead = grid snap + circular beads + limited palette
+  --grid-size <n>             Bead renderer columns (default 20)
+  --bead-radius <n>           Bead radius as a fraction of cell size (default 0.45)
   --layout scatter|bead       Image sampling layout (independent of preset)
   --target-points <n>      Image mode point count (scatter 11000 / bead 6400)
+  --total-points <n>       Sampling budget (alias of --target-points)
+  --density-mode uniform|semantic   uniform = covering grid; semantic = covering grid plus extras on important regions
+  --preserve-edges <true|false>     Semantic mode only. Default true
   --background <color|transparent>
 `.trim();
   console.log(text);
@@ -112,6 +130,18 @@ export function parseArgs(argv: string[]): CliOptions {
     } else if (arg === "--target-points") {
       options.targetPoints = Number(next);
       i += 1;
+    } else if (arg === "--total-points") {
+      options.totalPoints = Number(next);
+      i += 1;
+    } else if (arg === "--density-mode") {
+      const mode = next as DensityMode;
+      if (!DENSITY_MODES.has(mode)) throw new Error(`Unknown density mode: ${next}. Use uniform|semantic`);
+      options.densityMode = mode;
+      i += 1;
+    } else if (arg === "--preserve-edges") {
+      if (next !== "true" && next !== "false") throw new Error("--preserve-edges requires true|false");
+      options.preserveEdges = next === "true";
+      i += 1;
     } else if (arg === "--from-svg") {
       options.fromSvg = next;
       i += 1;
@@ -120,6 +150,17 @@ export function parseArgs(argv: string[]): CliOptions {
       i += 1;
     } else if (arg === "--html") {
       options.html = next;
+      i += 1;
+    } else if (arg === "--renderer") {
+      const renderer = next as CliRendererId;
+      if (!RENDERERS.has(renderer)) throw new Error(`Unknown renderer: ${next}. Use svg|bead`);
+      options.renderer = renderer;
+      i += 1;
+    } else if (arg === "--grid-size") {
+      options.gridSize = Number(next);
+      i += 1;
+    } else if (arg === "--bead-radius") {
+      options.beadRadius = Number(next);
       i += 1;
     } else if (arg === "--layout") {
       const layout = next as PointLayout;
@@ -160,6 +201,24 @@ export function parseArgs(argv: string[]): CliOptions {
 function write(path: string, content: string): void {
   mkdirSync(dirname(resolve(path)), { recursive: true });
   writeFileSync(path, content, "utf8");
+}
+
+function renderCliSvg(points: PointDocument, options: CliOptions): string {
+  if ((options.renderer ?? "svg") === "bead") {
+    return createBeadArtRenderer().render(toVisualScene(points), {
+      width: options.width,
+      height: options.height,
+      background: options.background,
+      gridSize: options.gridSize,
+      beadRadius: options.beadRadius,
+    }).content;
+  }
+  return renderSvg(points, {
+    width: options.width,
+    height: options.height,
+    preset: resolveRenderPreset(options.preset, points.meta),
+    background: options.background,
+  });
 }
 
 export function runCli(argv: string[]): void {
@@ -217,16 +276,14 @@ export function runCli(argv: string[]): void {
       height: options.height,
       image: options.image ? resolve(options.image) : undefined,
       targetPoints: options.targetPoints,
+      totalPoints: options.totalPoints,
+      densityMode: options.densityMode,
+      preserveEdges: options.preserveEdges,
       layout: options.image ? layout : undefined,
     });
   }
 
-  const svg = renderSvg(points, {
-    width: options.width,
-    height: options.height,
-    preset: resolveRenderPreset(options.preset, points.meta),
-    background: options.background,
-  });
+  const svg = renderCliSvg(points, options);
 
   if (options.points && !options.fromPoints) {
     write(options.points, `${JSON.stringify(points, null, 2)}\n`);

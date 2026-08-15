@@ -8,6 +8,7 @@ import { makeDebugViewerHtml } from "../src/debug-viewer.ts";
 import { inspectPointDocument } from "../src/inspect.ts";
 import { validateInputJson } from "../src/validate-input.ts";
 import { render } from "../src/svg-renderer.ts";
+import { createPoint } from "../src/representation/visual-ir.ts";
 import type { PointDocument } from "../src/types.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -18,22 +19,25 @@ function fixture(): PointDocument {
     canvas: { width: 100, height: 100, background: "#000" },
     seed: 1,
     points: [
-      {
-        x: 0.1, y: 0.1, size: 0.02, color: "#FF0000", opacity: 1, depth: 0.5,
-        rotation: 0, shape: "circle", region: "face", layer: "detail", weight: 1,
-      },
-      {
-        x: 0.2, y: 0.1, size: 0.02, color: "#FF0000", opacity: 1, depth: 0.5,
-        rotation: 0, shape: "circle", region: "face", layer: "detail", weight: 1,
-      },
-      {
-        x: 0.8, y: 0.8, size: 0.03, color: "#00FF00", opacity: 1, depth: 0.2,
-        rotation: 0, shape: "circle", region: "bg", layer: "mass", weight: 0.2,
-      },
-      {
-        x: 0.9, y: 0.9, size: 0.03, color: "#0000FF", opacity: 1, depth: 0.2,
-        rotation: 0, shape: "circle",
-      },
+      createPoint({
+        id: "p0", x: 0.1, y: 0.1, size: 0.02, color: "#FF0000", opacity: 1,
+        style: { depth: 0.5, rotation: 0, shape: "circle" },
+        region: "face", layer: "detail", semantic: "face", importance: 1,
+      }),
+      createPoint({
+        id: "p1", x: 0.2, y: 0.1, size: 0.02, color: "#FF0000", opacity: 1,
+        style: { depth: 0.5, rotation: 0, shape: "circle" },
+        region: "face", layer: "detail", semantic: "face", importance: 1,
+      }),
+      createPoint({
+        id: "p2", x: 0.8, y: 0.8, size: 0.03, color: "#00FF00", opacity: 1,
+        style: { depth: 0.2, rotation: 0, shape: "circle" },
+        region: "bg", layer: "mass", semantic: "background", importance: 0.2,
+      }),
+      createPoint({
+        id: "p3", x: 0.9, y: 0.9, size: 0.03, color: "#0000FF", opacity: 1,
+        style: { depth: 0.2, rotation: 0, shape: "circle" },
+      }),
     ],
   };
 }

@@ -6,6 +6,7 @@ import test from "node:test";
 import { parsePointDocument } from "../../src/point-document.ts";
 import { defaultSemantic, generatePoints } from "../../src/point-generator.ts";
 import { validatePointDocument } from "../../src/point-validator.ts";
+import { createPoint } from "../../src/representation/visual-ir.ts";
 import type { PointDocument, SemanticDocument } from "../../src/types.ts";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -17,7 +18,7 @@ function loadExample(): SemanticDocument {
 test("generated region points include optional semantic fields", () => {
   const doc = generatePoints(loadExample(), { seed: 42, width: 200, height: 200 });
   validatePointDocument(doc);
-  assert.ok(doc.points.every((point) => point.region && point.layer && point.weight != null));
+  assert.ok(doc.points.every((point) => point.region && point.layer && point.semantic && point.importance != null));
   assert.ok(doc.points.some((point) => point.layer === "detail"));
 });
 
@@ -26,7 +27,9 @@ test("legacy point json without semantic fields still validates", () => {
   const doc = parsePointDocument(raw);
   assert.equal(doc.points[0]?.region, undefined);
   assert.equal(doc.points[0]?.layer, undefined);
-  assert.equal(doc.points[0]?.weight, undefined);
+  assert.equal(doc.points[0]?.importance, undefined);
+  assert.ok(doc.points[0]?.id);
+  assert.equal(doc.points[0]?.style.shape, "rounded-square");
 });
 
 test("schema allows metadata object on a point", () => {
@@ -35,20 +38,19 @@ test("schema allows metadata object on a point", () => {
     canvas: { width: 10, height: 10 },
     seed: 1,
     points: [
-      {
+      createPoint({
+        id: "p0",
         x: 0.5,
         y: 0.5,
         size: 0.1,
         color: "#AABBCC",
         opacity: 1,
-        depth: 0.5,
-        rotation: 0,
-        shape: "circle",
         region: "face",
         layer: "detail",
-        weight: 0.9,
+        semantic: "face",
+        importance: 0.9,
         metadata: { note: "debug" },
-      },
+      }),
     ],
   };
   validatePointDocument(doc);

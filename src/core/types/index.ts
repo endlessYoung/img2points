@@ -1,0 +1,50 @@
+export type {
+  BBox,
+  Vec2,
+  HexColor,
+  RegionType,
+  RegionMask,
+  PointShape,
+  PresetName,
+  PointLayout,
+  PointMetaLayout,
+  ColorSource,
+} from "./primitive.ts";
+export type {
+  SemanticCanvas,
+  SemanticSubject,
+  SemanticComposition,
+  SemanticBackground,
+  SemanticRegion,
+  SemanticScene,
+  SemanticDocument,
+} from "./semantic.ts";
+export type {
+  Point,
+  PointStyle,
+  PointDraft,
+  VisualSemantic,
+  VisualScene,
+  PointCanvas,
+  PointMeta,
+  PointDocument,
+} from "../../representation/visual-ir.ts";
+export type { SamplingField, GenerateOptions, SamplingEngine, DensityMode } from "./sampling.ts";
+export type {
+  MaterialName,
+  LightingName,
+  RenderComposition,
+  RenderShape,
+  RenderStyle,
+  RenderLook,
+  RenderOutputKind,
+  RenderAnimation,
+  RendererParams,
+  ShadowPreset,
+  HighlightPreset,
+  DepthPreset,
+  RendererPreset,
+  RenderOptions,
+  RenderOutput,
+  Renderer,
+} from "./renderer.ts";

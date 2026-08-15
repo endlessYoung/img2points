@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { defaultSemantic, generatePoints } from "../src/point-generator.ts";
+import { visualShape } from "../src/representation/visual-ir.ts";
 
 function splitRaster(width: number, height: number) {
   const data = new Uint8Array(width * height * 4);
@@ -65,7 +66,7 @@ test("bead layout uses a regular grid, uniform size, and snapped colors", () => 
   assert.equal(xs.length, 8);
   assert.equal(ys.length, 8);
   assert.ok(doc.points.every((point) => point.size === doc.points[0]?.size));
-  assert.ok(doc.points.every((point) => point.shape === "rounded-square"));
+  assert.ok(doc.points.every((point) => visualShape(point) === "rounded-square"));
 });
 
 function overlayPatch(type: "mass" | "detail", density: number, importance: number) {

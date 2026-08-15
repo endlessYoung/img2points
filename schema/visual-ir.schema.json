@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://img2points.dev/schema/visual-ir.schema.json",
+  "title": "img2points Visual Point IR",
+  "description": "Renderer-agnostic visual scene. Sampler writes this; SVG, Canvas, and Particle renderers only read it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "canvas", "seed", "points"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "background": { "type": "string" }
+      }
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "points": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/point" }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "colorSource", "generator"],
+      "properties": {
+        "layout": {
+          "type": "string",
+          "enum": ["bead", "scatter", "region"]
+        },
+        "colorSource": {
+          "type": "string",
+          "enum": ["palette", "pixel", "snapped-palette"]
+        },
+        "generator": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "x", "y", "color", "size", "opacity", "style"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "color": {
+          "type": "string",
+          "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$"
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "layer": { "type": "string", "minLength": 1 },
+        "semantic": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Visual object class, e.g. face, eye, hair, background, object."
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Spatial region id."
+        },
+        "importance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Visual importance. Sampling may use this for density."
+        },
+        "style": { "$ref": "#/$defs/style" },
+        "metadata": { "type": "object" }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shape", "rotation", "depth"],
+      "description": "Renderer-agnostic appearance shared by SVG, Canvas, and Particle renderers.",
+      "properties": {
+        "shape": {
+          "type": "string",
+          "enum": ["circle", "square", "rounded-square"]
+        },
+        "rotation": { "type": "number" },
+        "depth": { "type": "number", "minimum": 0, "maximum": 1 },
+        "highlight": { "type": "boolean" },
+        "shadow": { "type": "boolean" }
+      }
+    }
+  }
+}

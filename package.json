@@ -10,8 +10,9 @@
   "scripts": {
     "render": "tsx src/cli.ts",
     "example": "tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --points examples/points.json",
-    "test": "tsx --test tests/point-generator.test.ts tests/svg-renderer.test.ts tests/image-sampler.test.ts tests/layout.test.ts tests/point-meta.test.ts tests/cli.test.ts tests/image-decode.test.ts tests/parse-input.test.ts tests/point/schema.test.ts tests/point/validation.test.ts tests/point/deterministic.test.ts tests/semantic-v2.test.ts tests/sampling-field.test.ts tests/render-system.test.ts tests/dev-tools.test.ts",
-    "portrait": "tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --out examples/portrait.svg --points examples/portrait-points.json"
+    "test": "tsx --test tests/point-generator.test.ts tests/svg-renderer.test.ts tests/image-sampler.test.ts tests/layout.test.ts tests/point-meta.test.ts tests/cli.test.ts tests/image-decode.test.ts tests/parse-input.test.ts tests/point/schema.test.ts tests/point/validation.test.ts tests/point/deterministic.test.ts tests/semantic-v2.test.ts tests/sampling-field.test.ts tests/render-system.test.ts tests/dev-tools.test.ts tests/pipeline-architecture.test.ts tests/representation/visual-ir.test.ts tests/sampler/semantic-sampling.test.ts tests/renderer/architecture.test.ts tests/renderer/bead-art.test.ts",
+    "portrait": "tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --out examples/portrait.svg --points examples/portrait-points.json",
+    "bead-art": "tsx examples/bead-art/demo.ts"
   },
   "engines": {
     "node": ">=20"

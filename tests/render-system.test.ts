@@ -3,6 +3,7 @@ import test from "node:test";
 import { getRenderer, registerRenderer } from "../src/renderer-registry.ts";
 import { resolveRenderStyle } from "../src/render-style.ts";
 import { render } from "../src/svg-renderer.ts";
+import { createPoint } from "../src/representation/visual-ir.ts";
 import type { PointDocument, Renderer } from "../src/types.ts";
 
 function fixtureDoc(): PointDocument {
@@ -11,16 +12,15 @@ function fixtureDoc(): PointDocument {
     canvas: { width: 100, height: 100, background: "transparent" },
     seed: 1,
     points: [
-      {
+      createPoint({
+        id: "p0",
         x: 0.5,
         y: 0.5,
         size: 0.2,
         color: "#FF0000",
         opacity: 1,
-        depth: 0.7,
-        rotation: 0,
-        shape: "circle",
-      },
+        style: { depth: 0.7, rotation: 0, shape: "circle" },
+      }),
     ],
   };
 }
@@ -78,13 +78,13 @@ test("flat lighting disables shadows", () => {
 test("svg renderer is registered and custom renderers can be added", () => {
   const svg = getRenderer("svg");
   assert.equal(svg.id, "svg");
-  assert.equal(svg.render(fixtureDoc(), { preset: "dot" }), render(fixtureDoc(), { preset: "dot" }));
+  assert.equal(svg.render(fixtureDoc(), { preset: "dot" }).content, render(fixtureDoc(), { preset: "dot" }));
 
   const fake: Renderer = {
     id: "probe",
-    render: () => "<svg data-probe=\"1\"/>",
+    render: () => ({ kind: "svg", mimeType: "image/svg+xml", content: "<svg data-probe=\"1\"/>" }),
   };
   registerRenderer(fake);
-  assert.equal(getRenderer("probe").render(fixtureDoc()), "<svg data-probe=\"1\"/>");
+  assert.equal(getRenderer("probe").render(fixtureDoc()).content, "<svg data-probe=\"1\"/>");
   assert.throws(() => getRenderer("missing"), /Unknown renderer: missing/);
 });

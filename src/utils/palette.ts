@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { HexColor } from "./types.ts";
-import type { Rng } from "./sampling.ts";
+import type { HexColor } from "../types.ts";
+import type { Rng } from "../sampler/sampling.ts";
 
 const HEX = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 
@@ -50,7 +50,7 @@ export function snapToPalette(color: string, palette: string[]): HexColor {
 }
 
 export function loadBeadPalette(): HexColor[] {
-  const file = join(dirname(fileURLToPath(import.meta.url)), "../presets/bead-palette.json");
+  const file = join(dirname(fileURLToPath(import.meta.url)), "../../presets/bead-palette.json");
   const raw = JSON.parse(readFileSync(file, "utf8")) as string[];
   return raw.map((color) => normalizeHex(color));
 }
