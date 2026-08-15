@@ -216,7 +216,7 @@ const output = createSvgRenderer().render(points, { style: "bead" });
 // output.kind === "svg", output.content is the SVG string
 ```
 
-也可注入 preset，不必读盘：`render(points, { preset: "custom", presets: { custom } })`。风格轴 `material` / `shape` / `lighting` 可组合，不必再加新的 named preset。`--preset bead|dot|default` 仍是快捷方式，画面不变。详见 [docs/render-system.md](docs/render-system.md)。
+也可注入 preset，不必读盘：`render(points, { preset: "custom", presets: { custom } })`。风格轴 `material` / `shape` / `lighting` 可组合，不必再加新的 named preset。`--preset bead|dot|default` 仍是快捷方式，画面不变。
 
 每个点包在 `<g class="bead" data-point="1" data-cx data-cy>`。透镜 HTML 认 `data-point`，`class="bead"` 暂时保留。
 

@@ -14,9 +14,5 @@ Thumbs.db
 # Local CLI output
 out/
 
-# Architecture working files (interview, IR, layout). Keep the rendered diagram.
-docs/architecture/interview-result.md
-docs/architecture/design-decision.json
-docs/architecture/diagram-ir.json
-docs/architecture/layout-plan.json
-docs/architecture/validation-report.md
+# Internal development docs and plans
+docs/

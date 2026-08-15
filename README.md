@@ -58,19 +58,7 @@ Interactive lens page (magnify near the pointer): [examples/portrait-interactive
 
 Coarser circular bead art from the same IR (no re-sample): `--renderer bead --grid-size 20` or `npm run bead-art`.
 
-Coarser circular bead art from the same IR (no re-sample): `--renderer bead --grid-size 20` or `npm run bead-art`.
-
 ## Architecture
-
-<p align="center">
-  <a href="docs/architecture/img2points-pipeline.html">
-    <img src="docs/architecture/pipeline.png" alt="img2points project structure and pipeline" width="920" />
-  </a>
-</p>
-
-<p align="center">
-  <sub>Interactive version: <a href="docs/architecture/img2points-pipeline.html">docs/architecture/img2points-pipeline.html</a></sub>
-</p>
 
 ```text
 Image  →  Analyzer  →  Sampler  →  Visual Point IR  →  Renderer  →  SVG
@@ -89,7 +77,7 @@ Image  →  Analyzer  →  Sampler  →  Visual Point IR  →  Renderer  →  SV
 | `--preset` | **核心 SVG 外观** | `dot` 圆点 / `bead` 圆角方珠（有多少点画多少颗） |
 | `--renderer` | **选用哪套渲染器** | `svg`（默认）/ `bead`（渲染时池化成圆珠拼豆） |
 
-`--renderer bead` 不走核心 SVG renderer。同一份 IR 用 `--grid-size` 改疏密，不必重新采样。细节见 [SKILL.md](SKILL.md)、[docs/sampling-field.md](docs/sampling-field.md)、[docs/render-system.md](docs/render-system.md)。
+`--renderer bead` 不走核心 SVG renderer。同一份 IR 用 `--grid-size` 改疏密，不必重新采样。细节见 [SKILL.md](SKILL.md)。
 
 ## Features
 
