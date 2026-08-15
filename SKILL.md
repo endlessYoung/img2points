@@ -32,13 +32,15 @@ Output SVG
 复制并跟踪：
 
 ```text
-- [ ] 1. 若有参考图：准备图片路径（PNG/JPEG）
+- [ ] 1. 准备图片路径（PNG/JPEG）
 - [ ] 2. 分析图片，只写 Semantic JSON（用于密度，不是颜色）
 - [ ] 3. 用 Point Generator 生成 Point JSON
 - [ ] 4. 用 SVG Renderer 输出 SVG
 ```
 
 **有参考图时必须传入 `--image`。** 颜色和轮廓从像素采样，不要只靠 bbox 填色。
+
+有 `--image` 时 region `palette` **不决定点色**；Semantic 只用于密度 / 重要性 overlay，且 **仅 `--layout scatter` 生效**。scatter 通过 `SamplingField.getDensity` / `getImportance` 读场，不把算法写进生成器。`--layout bead` 忽略 regions。`composition` **仅无图路径**生效。拼豆网格由 `--layout bead` 控制，`--preset` 只改渲染外观。未写 `--layout` 时，`--preset bead` 仍会默认 bead 布局（兼容，将弃用）。
 
 ```bash
 npx tsx src/cli.ts --image photo.png semantic.json --preset dot --seed 42 --out output.svg --points points.json
@@ -50,7 +52,7 @@ npx tsx src/cli.ts --image photo.png semantic.json --preset dot --seed 42 --out 
 npx tsx src/cli.ts --image photo.png --preset dot --out output.svg
 ```
 
-还原原图请用 `dot`。`bead` 会启用拼豆网格：整齐格子、统一珠子、有限色板、珠子高光。
+还原原图请用 `--preset dot`。拼豆外观用 `--preset bead`。拼豆网格（整齐格子、单元格均色、吸附色板）用 `--layout bead`。
 
 ```bash
 npx tsx src/cli.ts --image photo.png --preset bead --out output.svg
@@ -76,20 +78,22 @@ npx tsx src/cli.ts --from-points points.json --preset bead --out output.svg
 
 ## 1. AI 只负责 Semantic JSON
 
-读图后输出符合 [schema/semantic.schema.json](schema/semantic.schema.json) 的 JSON。
+读图后输出符合 [schema/semantic.schema.json](schema/semantic.schema.json) 的 JSON。`version` 可以是 `1.0`（扁平 regions）或 `2.0`（`scene` + 嵌套 `children`）。生成前会把树压平；有图时仍然只做密度 overlay。
 
-有参考图时：Semantic 只负责密度（眼睛、嘴唇、文字更高），**颜色以图像采样为准**。
+嵌套例子：[examples/semantic-v2/](examples/semantic-v2/)。
 
-没有参考图时：palette 才是点的颜色来源。
+有参考图时：Semantic 只负责密度（眼睛、嘴唇、文字更高），**颜色以图像采样为准**。`--layout scatter` 才读 regions；`--layout bead` 忽略 regions（可用 `background.fill`）。`composition` 在有图时被忽略。
+
+没有参考图时：palette、density、bbox、composition 全部生效。
 
 目标：有参考图时描述「哪里更密」；无参考图时还要描述颜色。
 
 分析清单：
 
 1. `subject`：类型、一句话描述、主体 bbox
-2. `composition`：视觉中心与整体缩放
-3. `regions`：把主体拆成 6–20 个区域（先 mass，后 detail）
-4. 每个 region：`bbox`、`type`、`density`、`importance`、`palette`、`depth`
+2. `composition`：视觉中心与整体缩放（**仅无图路径**；有 `--image` 时忽略并警告）
+3. `regions`：把主体拆成 6–20 个区域（先 mass，后 detail）。v2 可用 `children` 嵌套，生成前会 flatten
+4. 每个 region：`bbox`、`type`、`density`、`importance`、`palette`、`depth`。v2 子区域可省略 palette，继承父级或 `scene.palette`
 5. 眼睛 / 脸 / logo / 文字：`type=detail`，`importance` 接近 1
 6. 背景低密度，或只给 `background.fill`
 
@@ -160,7 +164,9 @@ x = 0.5, y = 0.5  → 画布中心
 
 画布像素尺寸只存在 `canvas.width/height`，不进入点坐标。同一份 Point JSON 可以渲染成 400 / 800 / 1920。
 
-字段：`x y size color opacity shape rotation depth`。Schema：[schema/points.schema.json](schema/points.schema.json)。
+字段：必填 `x y size color opacity shape rotation depth`；可选 `region layer weight metadata`。Renderer 只消费几何和颜色，忽略语义字段。Schema：[schema/points.schema.json](schema/points.schema.json)。
+
+新生成的文档带可选文档级 `meta`（`layout` / `colorSource` / `generator`）。region / scatter 路径会给点写上 `region` / `layer` / `weight`；bead 网格和旧 Point JSON 可以没有这些字段，`--from-points` 仍能渲染。Bead 网格会记录 `seed`，但几何不消费它。`--from-points` 未写 `--preset` 且 `meta.layout` 为 `bead` 时，默认用 bead 外观。
 
 随机必须带 `seed`。相同 Semantic + 相同 seed → 相同 Point JSON。
 
@@ -177,12 +183,16 @@ const svg = render(points, {
 });
 ```
 
+也可注入 preset，不必读盘：`render(points, { preset: "custom", presets: { custom } })`。风格轴 `material` / `shape` / `lighting` 可组合，不必再加新的 named preset。`--preset bead|dot|default` 仍是快捷方式，画面不变。详见 [docs/render-system.md](docs/render-system.md)。
+
+每个点包在 `<g class="bead" data-point="1" data-cx data-cy>`。透镜 HTML 认 `data-point`，`class="bead"` 暂时保留。
+
 Preset 只改渲染参数，不改 Point 数据：
 
 | Preset | 效果 |
 | --- | --- |
 | `default` | 普通点阵，轻微阴影和高光 |
-| `bead` | 拼豆：整齐网格、统一珠子、有限色板、软阴影和高光 |
+| `bead` | 拼豆外观：圆角方珠、软阴影和高光。网格与色板吸附由 `--layout bead` 写入 Point JSON |
 | `dot` | 纯圆点，几乎无阴影，平涂 |
 
 深度会克制地影响 size / opacity / shadow / highlight / 绘制顺序。不要把每个点做成复杂 3D。
@@ -191,12 +201,15 @@ Preset 只改渲染参数，不改 Point 数据：
 
 改 Semantic（推荐）：
 
-- 区域 `density` / `importance` / `palette` / `bbox` / `depth`
-- `composition.scale` 整体大小
-- `background.fill` 与背景点密度
+| 模式 | 生效字段 | 忽略 |
+| --- | --- | --- |
+| 无 `--image` | bbox / palette / density / importance / composition | — |
+| `--image` + `--layout scatter` | bbox / type / importance / density（detail/edge 加点） | palette、composition |
+| `--image` + `--layout bead` | `background.fill` | regions、palette、composition |
 
 改生成：
 
+- `--layout scatter|bead` 采样布局（与 `--preset` 独立）
 - `--seed` 可复现随机
 - `--width` `--height` 只影响默认画布像素，不改构图
 
@@ -214,6 +227,20 @@ Preset 只改渲染参数，不改 Point 数据：
 - 不要给每个点随机造色；无参考图时颜色必须来自 region palette，有参考图时颜色必须来自像素
 - 有参考图时不要省略 `--image`
 - 不要把 bbox 写成像素坐标
+- 不要把 `--viewer` / `--inspect` 做成用户产品或编辑器
+
+## 开发者工具
+
+不是主工作流。用来查 Point JSON，不要拿来给终端用户。
+
+```bash
+npx tsx src/cli.ts --inspect points.json
+npx tsx src/cli.ts --validate semantic.json
+npx tsx src/cli.ts --validate points.json
+npx tsx src/cli.ts --from-points points.json --preset dot --viewer out/debug.html
+```
+
+`--html` 仍是透镜页。`--viewer` 是 debug：缩放、拖拽、显隐 layer、高亮 region。
 
 ## 6. 验收
 
@@ -222,8 +249,8 @@ Preset 只改渲染参数，不改 Point 数据：
 检查：
 
 1. 同一 seed 结果一致
-2. 改 density，点数量变化
-3. 改 palette，颜色变化
+2. 改 density，点数量变化（无图路径；scatter 的 detail/edge overlay 也会变）
+3. 改 palette，颜色变化（**仅无图路径**）
 4. 改 canvas 尺寸，构图不变（归一化坐标不变）
 5. SVG 可直接用浏览器打开
 6. Renderer 无 React、无浏览器 DOM 依赖

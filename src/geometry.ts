@@ -48,6 +48,16 @@ export function applyComposition(
   return [center[0] + (x - center[0]) * scale, center[1] + (y - center[1]) * scale];
 }
 
+export function compositionIsActive(composition?: {
+  center?: [number, number];
+  scale?: number;
+}): boolean {
+  if (!composition) return false;
+  const [cx, cy] = composition.center ?? [0.5, 0.5];
+  const scale = composition.scale ?? 1;
+  return Math.abs(cx - 0.5) > 1e-9 || Math.abs(cy - 0.5) > 1e-9 || Math.abs(scale - 1) > 1e-9;
+}
+
 export function roundTo(value: number, digits = 4): number {
   const f = 10 ** digits;
   return Math.round(value * f) / f;

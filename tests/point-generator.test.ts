@@ -86,3 +86,13 @@ test("coordinates stay in 0-1", () => {
     assert.ok(point.size > 0 && point.size <= 1);
   }
 });
+
+test("composition scale changes region-path positions", () => {
+  const original = loadExample();
+  const scaled = clone(original);
+  scaled.composition = { center: [0.5, 0.5], scale: 0.6 };
+  const a = generatePoints(original, { seed: 42 });
+  const b = generatePoints(scaled, { seed: 42 });
+  assert.equal(a.points.length, b.points.length);
+  assert.notEqual(JSON.stringify(a.points.map((p) => [p.x, p.y])), JSON.stringify(b.points.map((p) => [p.x, p.y])));
+});

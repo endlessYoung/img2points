@@ -1,0 +1,82 @@
+{
+  "version": "2.0",
+  "canvas": { "aspect_ratio": 1.4 },
+  "subject": {
+    "type": "scene",
+    "description": "rolling hills under a late-afternoon sky",
+    "bbox": [0, 0.22, 1, 0.78]
+  },
+  "scene": {
+    "style": "landscape",
+    "palette": ["#F2C14E", "#6B8F4E", "#87A7C7"],
+    "composition": { "center": [0.5, 0.55], "scale": 1 }
+  },
+  "background": {
+    "fill": "#E7EEF5",
+    "density": 0
+  },
+  "regions": [
+    {
+      "id": "sky",
+      "type": "mass",
+      "bbox": [0, 0, 1, 0.48],
+      "density": 0.45,
+      "importance": 0.3,
+      "palette": ["#87A7C7", "#B7CDE0", "#F2E6C9"],
+      "depth": 0.08,
+      "shape": "rect",
+      "children": [
+        {
+          "id": "sun",
+          "type": "detail",
+          "bbox": [0.72, 0.08, 0.16, 0.22],
+          "density": 0.85,
+          "importance": 0.8,
+          "palette": ["#F2C14E", "#F6D56A"],
+          "depth": 0.2
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "type": "mass",
+      "bbox": [0, 0.42, 1, 0.58],
+      "density": 0.55,
+      "importance": 0.45,
+      "palette": ["#6B8F4E", "#8AAB63"],
+      "depth": 0.4,
+      "shape": "rect",
+      "children": [
+        {
+          "id": "far-hill",
+          "type": "mass",
+          "bbox": [0, 0.42, 1, 0.22],
+          "density": 0.5,
+          "importance": 0.35,
+          "palette": ["#7A9A5C", "#5E7F45"],
+          "depth": 0.28,
+          "shape": "ellipse"
+        },
+        {
+          "id": "near-hill",
+          "type": "mass",
+          "bbox": [0.05, 0.58, 0.9, 0.38],
+          "density": 0.62,
+          "importance": 0.5,
+          "palette": ["#6B8F4E", "#4F7338"],
+          "depth": 0.5,
+          "shape": "ellipse"
+        },
+        {
+          "id": "tree",
+          "type": "detail",
+          "bbox": [0.18, 0.46, 0.16, 0.36],
+          "density": 0.8,
+          "importance": 0.7,
+          "palette": ["#3E5C2A", "#2A3F1C"],
+          "depth": 0.62
+        }
+      ]
+    }
+  ]
+}

@@ -11,6 +11,9 @@ Thumbs.db
 .idea/
 *.swp
 
+# Local CLI output
+out/
+
 # Architecture working files (interview, IR, layout). Keep the rendered diagram.
 docs/architecture/interview-result.md
 docs/architecture/design-decision.json

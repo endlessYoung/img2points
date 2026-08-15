@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://img2points.dev/schema/semantic.schema.json",
   "title": "img2points Semantic Visual Representation",
-  "description": "LLM-facing structured description of an image. Describes where points should appear, in what colors, and at what density. Never contains individual points.",
+  "description": "LLM-facing structured description of an image. Without --image it drives placement, palette, density, and composition. With --image scatter it is a density overlay only. With --image bead it is unused except background.fill. Never contains individual points.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "canvas", "subject", "regions"],
   "properties": {
     "version": {
       "type": "string",
-      "const": "1.0"
+      "enum": ["1.0", "2.0"]
     },
     "canvas": {
       "type": "object",
@@ -50,6 +50,31 @@
           "exclusiveMinimum": 0,
           "maximum": 2,
           "description": "Scale about composition.center. 1 = no change."
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "v2 scene-level description. composition here overrides the root composition field.",
+      "properties": {
+        "composition": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "center": { "$ref": "#/$defs/vec2" },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2
+            }
+          }
+        },
+        "style": { "type": "string", "minLength": 1 },
+        "palette": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/hexColor" },
+          "maxItems": 8
         }
       }
     },
@@ -101,7 +126,7 @@
     "region": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type", "bbox", "density", "importance", "palette"],
+      "required": ["id", "type", "bbox", "density", "importance"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "type": {
@@ -126,7 +151,7 @@
           "minItems": 1,
           "maxItems": 6,
           "items": { "$ref": "#/$defs/hexColor" },
-          "description": "All point colors in this region are taken from this list."
+          "description": "Point colors. Optional on v2 children; inherited from parent or scene.palette."
         },
         "depth": {
           "type": "number",
@@ -143,6 +168,16 @@
           "type": "string",
           "enum": ["ellipse", "rect"],
           "description": "Sampling mask. Defaults to ellipse for mass/detail, rect for background."
+        },
+        "children": {
+          "type": "array",
+          "description": "Nested semantic parts. Flattened before point generation.",
+          "items": { "$ref": "#/$defs/region" }
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Set by normalize when flattening nested regions."
         }
       }
     }

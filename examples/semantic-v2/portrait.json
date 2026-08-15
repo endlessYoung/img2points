@@ -1,0 +1,90 @@
+{
+  "version": "2.0",
+  "canvas": { "aspect_ratio": 0.75 },
+  "subject": {
+    "type": "person",
+    "description": "seated figure by a window",
+    "bbox": [0.22, 0.18, 0.46, 0.7]
+  },
+  "scene": {
+    "style": "portrait",
+    "palette": ["#E8C4A8", "#2C4A6E", "#F4EFE6"],
+    "composition": { "center": [0.48, 0.46], "scale": 0.94 }
+  },
+  "background": {
+    "fill": "#F4EFE6",
+    "palette": ["#EDE6D9"],
+    "density": 0.04
+  },
+  "regions": [
+    {
+      "id": "background",
+      "type": "background",
+      "bbox": [0, 0, 1, 1],
+      "density": 0.08,
+      "importance": 0.2,
+      "palette": ["#EDE6D9", "#D9D0C4"],
+      "shape": "rect",
+      "children": [
+        {
+          "id": "wall",
+          "type": "mass",
+          "bbox": [0, 0, 0.55, 1],
+          "density": 0.35,
+          "importance": 0.25,
+          "palette": ["#E8DFD2", "#D4C8B8"],
+          "depth": 0.12,
+          "shape": "rect"
+        },
+        {
+          "id": "window",
+          "type": "mass",
+          "bbox": [0.55, 0.08, 0.42, 0.55],
+          "density": 0.4,
+          "importance": 0.35,
+          "palette": ["#8EB7D4", "#F7F3EA"],
+          "depth": 0.1,
+          "shape": "rect"
+        }
+      ]
+    },
+    {
+      "id": "person",
+      "type": "mass",
+      "bbox": [0.22, 0.18, 0.46, 0.7],
+      "density": 0.25,
+      "importance": 0.5,
+      "palette": ["#E8C4A8", "#C48A6A"],
+      "depth": 0.5,
+      "children": [
+        {
+          "id": "hair",
+          "type": "mass",
+          "bbox": [0.26, 0.18, 0.36, 0.28],
+          "density": 0.82,
+          "importance": 0.7,
+          "palette": ["#2A1C14", "#4A3020"],
+          "depth": 0.62
+        },
+        {
+          "id": "face",
+          "type": "detail",
+          "bbox": [0.32, 0.24, 0.24, 0.28],
+          "density": 0.9,
+          "importance": 1,
+          "palette": ["#E8C4A8", "#F0D4BC"],
+          "depth": 0.78
+        },
+        {
+          "id": "clothes",
+          "type": "mass",
+          "bbox": [0.24, 0.48, 0.42, 0.4],
+          "density": 0.7,
+          "importance": 0.55,
+          "palette": ["#2C4A6E", "#3E6288"],
+          "depth": 0.48
+        }
+      ]
+    }
+  ]
+}

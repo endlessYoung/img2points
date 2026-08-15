@@ -55,7 +55,8 @@ export function makeInteractiveHtml(svg: string, title = "img2points lens"): str
     (function () {
       const svg = document.querySelector("svg");
       if (!svg) return;
-      const beads = [...svg.querySelectorAll("g.bead")];
+      const beads = [...svg.querySelectorAll("[data-point]")];
+      if (!beads.length) beads.push(...svg.querySelectorAll("g.bead"));
       if (!beads.length) return;
 
       const vb = (svg.getAttribute("viewBox") || "0 0 800 800").split(/\\s+/).map(Number);

@@ -115,7 +115,7 @@ Interactive lens page (magnify near the pointer): [examples/portrait-interactive
 
 把一张 PNG/JPEG 变成圆点点阵或拼豆风格的矢量图，也可导出 PNG，以及带局部放大的交互页面。
 
-Semantic JSON 可选：用来提高眼睛、嘴唇、文字等区域的点密度。不传图片、只传 Semantic 时，颜色来自调色板，适合抽象构图。
+Semantic JSON 可选：在 `--layout scatter` 下用来提高眼睛、嘴唇、文字等区域的点密度。`--layout bead` 忽略 regions。`composition` 只在不传图片时生效。不传图片、只传 Semantic 时，颜色来自调色板，适合抽象构图。
 
 ### 安装
 
@@ -163,11 +163,11 @@ npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
 | 参数 | 说明 |
 | --- | --- |
 | `--image` | 从 PNG/JPEG 采样颜色和轮廓 |
-| `--preset default\|bead\|dot` | 渲染风格。还原原图用 `dot`，拼豆用 `bead` |
-| `--layout scatter\|bead` | 采样布局。`bead` preset 默认 `bead` |
+| `--preset default\|bead\|dot` | 只改渲染风格。还原原图用 `dot`，拼豆外观用 `bead` |
+| `--layout scatter\|bead` | 采样布局，与 preset 独立。未写时 `--preset bead` 仍默认 `bead` 布局（兼容，将弃用） |
 | `--seed` | 可复现随机 |
 | `--width` `--height` | 输出像素尺寸 |
-| `--target-points` | 图像模式点数（dot 约 11000，bead 约 6400） |
+| `--target-points` | 图像模式点数（scatter 约 11000，bead 约 6400） |
 | `--background` | 画布底色，如 `#F4EFE6` 或 `transparent` |
 | `--out` | 写出 SVG |
 | `--points` | 写出 Point JSON |
@@ -181,7 +181,7 @@ npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
 | Preset | 效果 |
 | --- | --- |
 | `default` | 普通点阵，轻微阴影和高光 |
-| `bead` | 拼豆：整齐网格、统一珠子、有限色板 |
+| `bead` | 拼豆外观：圆角方珠、软阴影和高光。网格与色板吸附由 `--layout bead` 决定 |
 | `dot` | 纯圆点，更接近原图 |
 
 点坐标是归一化的，改画布尺寸不会改变构图。同一份 Point JSON 可以反复渲染成不同尺寸或 preset。
@@ -196,7 +196,7 @@ npm test
 
 Turn a PNG/JPEG into dotted pointillism or fuse-bead SVG. You can also export PNG, or an HTML page with local magnification near the pointer.
 
-Semantic JSON is optional: it only boosts density in regions like eyes, lips, or type. Without a photo, colors come from palettes — useful for abstract compositions.
+Semantic JSON is optional: with `--layout scatter` it only boosts density in regions like eyes, lips, or type. `--layout bead` ignores regions. `composition` applies only without a photo. Without a photo, colors come from palettes — useful for abstract compositions.
 
 ### Install
 
@@ -244,11 +244,11 @@ npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
 | Flag | Meaning |
 | --- | --- |
 | `--image` | Sample colors and silhouette from a PNG/JPEG |
-| `--preset default\|bead\|dot` | Render style. `dot` for likeness, `bead` for fuse beads |
-| `--layout scatter\|bead` | Sampling layout. The `bead` preset defaults to `bead` |
+| `--preset default\|bead\|dot` | Render style only. `dot` for likeness, `bead` for fuse-bead look |
+| `--layout scatter\|bead` | Sampling layout, independent of preset. Unspecified `--preset bead` still defaults to `bead` layout (compat, deprecated) |
 | `--seed` | Reproducible randomness |
 | `--width` `--height` | Output pixel size |
-| `--target-points` | Image-mode count (dot ~11000, bead ~6400) |
+| `--target-points` | Image-mode count (scatter ~11000, bead ~6400) |
 | `--background` | Canvas fill, e.g. `#F4EFE6` or `transparent` |
 | `--out` | Write SVG |
 | `--points` | Write Point JSON |
@@ -262,7 +262,7 @@ npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
 | Preset | Look |
 | --- | --- |
 | `default` | Standard pointillism, light shadow and highlight |
-| `bead` | Fuse beads: regular grid, uniform beads, limited palette |
+| `bead` | Fuse-bead look: rounded squares, soft shadow and highlight. Grid and palette snap come from `--layout bead` |
 | `dot` | Flat circles, closer to the photo |
 
 Point coordinates are normalized, so changing canvas size does not change composition. The same Point JSON can be re-rendered at another size or preset.

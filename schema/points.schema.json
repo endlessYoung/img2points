@@ -22,11 +22,31 @@
       }
     },
     "seed": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Always recorded. Scatter and region layouts consume it; bead-grid geometry does not."
     },
     "points": {
       "type": "array",
       "items": { "$ref": "#/$defs/point" }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "colorSource", "generator"],
+      "properties": {
+        "layout": {
+          "type": "string",
+          "enum": ["bead", "scatter", "region"]
+        },
+        "colorSource": {
+          "type": "string",
+          "enum": ["palette", "pixel", "snapped-palette"]
+        },
+        "generator": {
+          "type": "string",
+          "description": "Generator identity, e.g. img2points@1.x"
+        }
+      }
     }
   },
   "$defs": {
@@ -62,7 +82,27 @@
           "enum": ["circle", "square", "rounded-square"]
         },
         "highlight": { "type": "boolean" },
-        "shadow": { "type": "boolean" }
+        "shadow": { "type": "boolean" },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Semantic region id. Optional for backward compatibility."
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Semantic layer label, typically region type. Renderer ignores this."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Visual weight, typically region importance. Renderer ignores this."
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Opaque extras for tools. Renderer ignores this."
+        }
       }
     }
   }

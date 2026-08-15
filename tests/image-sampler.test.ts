@@ -32,6 +32,18 @@ test("image sampling keeps left/right colors from pixels", () => {
   assert.ok(right.every((point) => point.color.startsWith("#1") || point.color.startsWith("#14") || point.color.startsWith("#0")));
 });
 
+test("image palette overlay does not replace sampled pixel colors", () => {
+  const raster = splitRaster(32, 32);
+  const overlay = defaultSemantic(1);
+  overlay.regions[0]!.palette = ["#00FF00"];
+  const doc = generatePoints(overlay, {
+    seed: 3,
+    raster,
+    targetPoints: 256,
+  });
+  assert.ok(doc.points.every((point) => point.color !== "#00FF00"));
+});
+
 test("image sampling is deterministic for the same seed", () => {
   const raster = splitRaster(16, 16);
   const a = generatePoints(defaultSemantic(1), { seed: 9, raster, targetPoints: 64 });
@@ -54,4 +66,79 @@ test("bead layout uses a regular grid, uniform size, and snapped colors", () => 
   assert.equal(ys.length, 8);
   assert.ok(doc.points.every((point) => point.size === doc.points[0]?.size));
   assert.ok(doc.points.every((point) => point.shape === "rounded-square"));
+});
+
+function overlayPatch(type: "mass" | "detail", density: number, importance: number) {
+  const semantic = defaultSemantic(1);
+  semantic.composition = { center: [0.2, 0.2], scale: 0.5 };
+  semantic.regions = [
+    {
+      id: "patch",
+      type,
+      bbox: [0.2, 0.2, 0.6, 0.6],
+      density,
+      importance,
+      palette: ["#00FF00"],
+      shape: "rect",
+    },
+  ];
+  return semantic;
+}
+
+test("scatter detail overlay adds more points than the same-area mass", () => {
+  const raster = splitRaster(32, 32);
+  const mass = generatePoints(overlayPatch("mass", 0.9, 1), {
+    seed: 5,
+    raster,
+    layout: "scatter",
+    targetPoints: 256,
+  });
+  const detail = generatePoints(overlayPatch("detail", 0.9, 1), {
+    seed: 5,
+    raster,
+    layout: "scatter",
+    targetPoints: 256,
+  });
+  assert.ok(detail.points.length > mass.points.length);
+});
+
+test("scatter detail density increases extra points", () => {
+  const raster = splitRaster(32, 32);
+  const sparse = generatePoints(overlayPatch("detail", 0.1, 1), {
+    seed: 5,
+    raster,
+    layout: "scatter",
+    targetPoints: 256,
+  });
+  const dense = generatePoints(overlayPatch("detail", 1, 1), {
+    seed: 5,
+    raster,
+    layout: "scatter",
+    targetPoints: 256,
+  });
+  assert.ok(dense.points.length > sparse.points.length);
+});
+
+test("scatter ignores composition from semantic overlay", () => {
+  const raster = splitRaster(16, 16);
+  const identity = defaultSemantic(1);
+  const shifted = overlayPatch("mass", 0.5, 0.5);
+  const a = generatePoints(identity, { seed: 2, raster, layout: "scatter", targetPoints: 64 });
+  const b = generatePoints(shifted, { seed: 2, raster, layout: "scatter", targetPoints: 64 });
+  assert.equal(a.points.length, b.points.length);
+  for (let i = 0; i < a.points.length; i += 1) {
+    assert.equal(a.points[i]?.x, b.points[i]?.x);
+    assert.equal(a.points[i]?.y, b.points[i]?.y);
+  }
+});
+
+test("bead layout ignores region overlay", () => {
+  const raster = splitRaster(16, 16);
+  const a = generatePoints(defaultSemantic(1), { seed: 2, raster, layout: "bead", targetPoints: 64 });
+  const b = generatePoints(overlayPatch("detail", 1, 1), { seed: 2, raster, layout: "bead", targetPoints: 64 });
+  assert.equal(a.points.length, b.points.length);
+  assert.deepEqual(
+    a.points.map((point) => [point.x, point.y, point.color]),
+    b.points.map((point) => [point.x, point.y, point.color]),
+  );
 });

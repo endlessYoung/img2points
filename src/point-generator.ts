@@ -4,12 +4,18 @@ import {
   clamp,
   clamp01,
   lerp,
-  pointInEllipse,
   pointInRect,
   roundTo,
 } from "./geometry.ts";
 import { cornerFill, edgeAt, loadRaster, sampleHex, averageCellHex, type RasterImage } from "./image.ts";
 import { pickColor, snapToPalette, loadBeadPalette } from "./palette.ts";
+import { createPointMeta } from "./point-document.ts";
+import {
+  createSemanticSamplingField,
+  hitSemanticRegion,
+  regionMask,
+} from "./sampling-field.ts";
+import { normalizeSemanticDocument, resolveSamplingStrategy } from "./semantic-document.ts";
 import {
   createRng,
   sampleEllipseEdge,
@@ -22,7 +28,6 @@ import type {
   GenerateOptions,
   Point,
   PointDocument,
-  PointLayout,
   SemanticDocument,
   SemanticRegion,
 } from "./types.ts";
@@ -50,11 +55,6 @@ function defaultDetail(region: SemanticRegion): number {
   return 0.55;
 }
 
-function defaultMask(region: SemanticRegion): "ellipse" | "rect" {
-  if (region.shape) return region.shape;
-  return region.type === "background" ? "rect" : "ellipse";
-}
-
 function regionCount(region: SemanticRegion): number {
   const area = bboxArea(region.bbox);
   const importanceBoost = 0.45 + 0.55 * clamp01(region.importance);
@@ -72,7 +72,7 @@ function regionCount(region: SemanticRegion): number {
 function sampleRegion(region: SemanticRegion, rng: Rng): Sample2[] {
   const count = regionCount(region);
   const jitter = lerp(0.5, 0.08, clamp01(region.importance));
-  const mask = defaultMask(region);
+  const mask = regionMask(region);
   if (region.type === "edge") {
     return sampleEllipseEdge(region.bbox, count, jitter, rng);
   }
@@ -101,6 +101,16 @@ function pointRotation(region: SemanticRegion, rng: Rng): number {
   return rng.float(0, 360);
 }
 
+function semanticTags(region: SemanticRegion): Pick<Point, "region" | "layer" | "weight" | "metadata"> {
+  const tags: Pick<Point, "region" | "layer" | "weight" | "metadata"> = {
+    region: region.id,
+    layer: region.type,
+    weight: roundTo(clamp01(region.importance), 3),
+  };
+  if (region.parent) tags.metadata = { parent: region.parent };
+  return tags;
+}
+
 function buildPoint(
   sample: Sample2,
   region: SemanticRegion,
@@ -116,11 +126,12 @@ function buildPoint(
     x: roundTo(x),
     y: roundTo(y),
     size: roundTo(pointSize(region, depth, rng), 5),
-    color: pickColor(region.palette, rng),
+    color: pickColor(region.palette ?? [], rng),
     opacity: roundTo(pointOpacity(depth, rng), 3),
     depth: roundTo(depth, 3),
     rotation: roundTo(pointRotation(region, rng), 2),
     shape: "circle",
+    ...semanticTags(region),
   };
 }
 
@@ -140,20 +151,6 @@ function backgroundRegion(semantic: SemanticDocument): SemanticRegion | null {
     detail_level: 0.15,
     shape: "rect",
   };
-}
-
-function regionContains(region: SemanticRegion, x: number, y: number): boolean {
-  return defaultMask(region) === "rect"
-    ? pointInRect(x, y, region.bbox)
-    : pointInEllipse(x, y, region.bbox);
-}
-
-function hitRegion(regions: SemanticRegion[], x: number, y: number): SemanticRegion | null {
-  for (let i = regions.length - 1; i >= 0; i -= 1) {
-    const region = regions[i];
-    if (region && regionContains(region, x, y)) return region;
-  }
-  return null;
 }
 
 export function defaultSemantic(aspect = 1): SemanticDocument {
@@ -182,7 +179,7 @@ export function defaultSemantic(aspect = 1): SemanticDocument {
   };
 }
 
-function generateFromRegions(semantic: SemanticDocument, options: GenerateOptions): PointDocument {
+export function generateRegionPoints(semantic: SemanticDocument, options: GenerateOptions = {}): PointDocument {
   const seed = options.seed ?? DEFAULT_SEED;
   const rng = createRng(seed);
   const aspect = semantic.canvas.aspect_ratio || 1;
@@ -217,6 +214,7 @@ function generateFromRegions(semantic: SemanticDocument, options: GenerateOption
     },
     seed,
     points,
+    meta: createPointMeta("region", "palette"),
   };
 }
 
@@ -233,7 +231,7 @@ function pushImagePoint(
   const v = clamp01(y);
   const edge = edgeAt(image, u, v);
   const depth = clamp01((region ? defaultDepth(region) : 0.5) * 0.35 + 0.4 + edge * 0.35);
-  points.push({
+  const point: Point = {
     x: roundTo(u),
     y: roundTo(v),
     size: roundTo(size, 5),
@@ -242,10 +240,17 @@ function pushImagePoint(
     depth: roundTo(depth, 3),
     rotation: 0,
     shape: "circle",
-  });
+  };
+  if (region) Object.assign(point, semanticTags(region));
+  points.push(point);
 }
 
-function generateBeadGrid(image: RasterImage, options: GenerateOptions, fill: string): PointDocument {
+export function generateBeadGrid(
+  image: RasterImage,
+  options: GenerateOptions = {},
+  fill = "#1A1A1E",
+): PointDocument {
+  // Bead grid samples the raster only. Semantic regions, palette, and composition are ignored.
   const seed = options.seed ?? DEFAULT_SEED;
   const aspect = image.width / image.height;
   const width = options.width ?? DEFAULT_WIDTH;
@@ -284,18 +289,18 @@ function generateBeadGrid(image: RasterImage, options: GenerateOptions, fill: st
     },
     seed,
     points,
+    meta: createPointMeta("bead", "snapped-palette"),
   };
 }
 
-function generateFromImage(
-  semantic: SemanticDocument,
+export function generateScatterPoints(
   image: RasterImage,
-  options: GenerateOptions,
+  overlay: SemanticDocument | undefined,
+  options: GenerateOptions = {},
 ): PointDocument {
-  const layout: PointLayout = options.layout ?? "scatter";
-  if (layout === "bead") {
-    return generateBeadGrid(image, options, semantic.background?.fill ?? "#1A1A1E");
-  }
+  // Overlay placement stays a jittered grid. Density/importance extras come from SamplingField.
+  const semantic = overlay ?? defaultSemantic(image.width / image.height);
+  const field = options.field ?? createSemanticSamplingField(semantic);
   const seed = options.seed ?? DEFAULT_SEED;
   const rng = createRng(seed);
   const aspect = image.width / image.height;
@@ -313,14 +318,14 @@ function generateFromImage(
     for (let col = 0; col < cols; col += 1) {
       const x = clamp01((col + 0.5) * cellW + rng.float(-0.28, 0.28) * cellW);
       const y = clamp01((row + 0.5) * cellH + rng.float(-0.28, 0.28) * cellH);
-      const region = hitRegion(semantic.regions, x, y);
+      const region = hitSemanticRegion(semantic.regions, x, y);
       const edge = edgeAt(image, x, y);
-      const importance = region ? clamp01(region.importance) : 0.4;
-      const detail = region?.type === "detail" || region?.type === "edge";
-      const size = baseSize * lerp(1, 0.62, edge) * (detail ? lerp(1, 0.78, importance) : 1);
+      const importance = field.getImportance(x, y);
+      const density = field.getDensity(x, y);
+      const size = baseSize * lerp(1, 0.62, edge) * lerp(1, 0.78, importance);
       pushImagePoint(points, image, x, y, size, region, rng);
 
-      const extraChance = edge * 0.5 + (detail ? importance * 0.35 : 0);
+      const extraChance = edge * 0.5 + importance * 0.35 + density * 0.2;
       if (rng.next() < extraChance) {
         const ex = clamp01(x + rng.float(-0.4, 0.4) * cellW);
         const ey = clamp01(y + rng.float(-0.4, 0.4) * cellH);
@@ -338,6 +343,7 @@ function generateFromImage(
     },
     seed,
     points,
+    meta: createPointMeta("scatter", "pixel"),
   };
 }
 
@@ -345,9 +351,14 @@ export function generatePoints(
   semantic: SemanticDocument,
   options: GenerateOptions = {},
 ): PointDocument {
+  const normalized = normalizeSemanticDocument(semantic);
   const raster = options.raster ?? (options.image ? loadRaster(options.image) : null);
-  if (raster) {
-    return generateFromImage(semantic, raster, options);
+  const strategy = resolveSamplingStrategy(Boolean(raster), options.layout);
+  if (strategy === "region") {
+    return generateRegionPoints(normalized, options);
   }
-  return generateFromRegions(semantic, options);
+  if (strategy === "bead") {
+    return generateBeadGrid(raster as RasterImage, options, normalized.background?.fill ?? "#1A1A1E");
+  }
+  return generateScatterPoints(raster as RasterImage, normalized, options);
 }

@@ -1,0 +1,135 @@
+{
+  "version": "2.0",
+  "canvas": { "aspect_ratio": 1 },
+  "subject": {
+    "type": "animal",
+    "description": "sitting orange tabby cat facing forward",
+    "bbox": [0.16, 0.08, 0.68, 0.84]
+  },
+  "scene": {
+    "style": "illustration",
+    "palette": ["#D8893A", "#F3D7B0", "#F4EFE6"],
+    "composition": { "center": [0.5, 0.5], "scale": 0.92 }
+  },
+  "background": {
+    "fill": "#F4EFE6",
+    "palette": ["#E8E0D2", "#F4EFE6"],
+    "density": 0.045
+  },
+  "regions": [
+    {
+      "id": "cat",
+      "type": "mass",
+      "bbox": [0.16, 0.08, 0.68, 0.84],
+      "density": 0.2,
+      "importance": 0.4,
+      "palette": ["#D8893A", "#C46E28"],
+      "depth": 0.4,
+      "children": [
+        {
+          "id": "body",
+          "type": "mass",
+          "bbox": [0.24, 0.40, 0.50, 0.42],
+          "density": 0.84,
+          "importance": 0.8,
+          "palette": ["#D8893A", "#E4A45A", "#C46E28"],
+          "depth": 0.52,
+          "children": [
+            {
+              "id": "chest",
+              "type": "mass",
+              "bbox": [0.36, 0.48, 0.28, 0.28],
+              "density": 0.8,
+              "importance": 0.78,
+              "palette": ["#F3D7B0", "#F7E6C8", "#E8C48A"],
+              "depth": 0.6
+            },
+            {
+              "id": "left-paw",
+              "type": "mass",
+              "bbox": [0.30, 0.74, 0.14, 0.10],
+              "density": 0.78,
+              "importance": 0.7,
+              "palette": ["#E4A45A", "#F3D7B0"],
+              "depth": 0.62
+            },
+            {
+              "id": "right-paw",
+              "type": "mass",
+              "bbox": [0.54, 0.74, 0.14, 0.10],
+              "density": 0.78,
+              "importance": 0.7,
+              "palette": ["#E4A45A", "#F3D7B0"],
+              "depth": 0.62
+            },
+            {
+              "id": "tail",
+              "type": "mass",
+              "bbox": [0.66, 0.50, 0.20, 0.32],
+              "density": 0.72,
+              "importance": 0.55,
+              "palette": ["#C46E28", "#D8893A", "#A85A1E"],
+              "depth": 0.42
+            }
+          ]
+        },
+        {
+          "id": "head",
+          "type": "mass",
+          "bbox": [0.31, 0.14, 0.38, 0.34],
+          "density": 0.88,
+          "importance": 0.9,
+          "palette": ["#E4A45A", "#D8893A", "#F2B66D"],
+          "depth": 0.7,
+          "children": [
+            {
+              "id": "left-ear",
+              "type": "mass",
+              "bbox": [0.30, 0.08, 0.13, 0.16],
+              "density": 0.86,
+              "importance": 0.85,
+              "palette": ["#D8893A", "#C46E28"],
+              "depth": 0.74
+            },
+            {
+              "id": "right-ear",
+              "type": "mass",
+              "bbox": [0.57, 0.08, 0.13, 0.16],
+              "density": 0.86,
+              "importance": 0.85,
+              "palette": ["#D8893A", "#C46E28"],
+              "depth": 0.74
+            },
+            {
+              "id": "left-eye",
+              "type": "detail",
+              "bbox": [0.38, 0.26, 0.08, 0.07],
+              "density": 1,
+              "importance": 1,
+              "palette": ["#C6B23A", "#3D6B2E"],
+              "depth": 0.9
+            },
+            {
+              "id": "right-eye",
+              "type": "detail",
+              "bbox": [0.54, 0.26, 0.08, 0.07],
+              "density": 1,
+              "importance": 1,
+              "palette": ["#C6B23A", "#3D6B2E"],
+              "depth": 0.9
+            },
+            {
+              "id": "nose",
+              "type": "detail",
+              "bbox": [0.47, 0.34, 0.06, 0.04],
+              "density": 1,
+              "importance": 1,
+              "palette": ["#E07070", "#C45A5A"],
+              "depth": 0.96
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

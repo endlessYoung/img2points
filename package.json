@@ -1,7 +1,7 @@
 {
   "name": "img2points",
   "version": "1.0.0",
-  "description": "Turn photos into deterministic pointillism and bead-art SVG. LLM writes Semantic JSON; code samples pixels and renders.",
+  "description": "Turn a photo into deterministic pointillism or bead-art SVG. Pixel colors come from the image; code generates points and renders.",
   "type": "module",
   "main": "src/index.ts",
   "exports": {
@@ -10,7 +10,7 @@
   "scripts": {
     "render": "tsx src/cli.ts",
     "example": "tsx src/cli.ts examples/semantic.json --preset bead --seed 42 --out examples/output.svg --points examples/points.json",
-    "test": "tsx --test tests/point-generator.test.ts tests/svg-renderer.test.ts tests/image-sampler.test.ts",
+    "test": "tsx --test tests/point-generator.test.ts tests/svg-renderer.test.ts tests/image-sampler.test.ts tests/layout.test.ts tests/point-meta.test.ts tests/cli.test.ts tests/image-decode.test.ts tests/parse-input.test.ts tests/point/schema.test.ts tests/point/validation.test.ts tests/point/deterministic.test.ts tests/semantic-v2.test.ts tests/sampling-field.test.ts tests/render-system.test.ts tests/dev-tools.test.ts",
     "portrait": "tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --out examples/portrait.svg --points examples/portrait-points.json"
   },
   "engines": {

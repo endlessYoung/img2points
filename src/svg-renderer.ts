@@ -1,21 +1,36 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { registerRenderer } from "./renderer-registry.ts";
+import { compileRenderStyle, resolveRenderStyle } from "./render-style.ts";
 import type { Point, PointDocument, PointShape, RenderOptions, RendererPreset } from "./types.ts";
 import { clamp, lerp } from "./geometry.ts";
 
 const PRESET_DIR = join(dirname(fileURLToPath(import.meta.url)), "../presets");
 
-function loadPreset(name: string): RendererPreset {
+function loadPresetFile(name: string): RendererPreset {
   const file = join(PRESET_DIR, `${name}.json`);
   return JSON.parse(readFileSync(file, "utf8")) as RendererPreset;
 }
 
-const PRESETS: Record<string, RendererPreset> = {
-  default: loadPreset("default"),
-  bead: loadPreset("bead"),
-  dot: loadPreset("dot"),
-};
+let builtins: Record<string, RendererPreset> | null = null;
+
+function loadBuiltins(): Record<string, RendererPreset> {
+  if (!builtins) {
+    builtins = {
+      default: loadPresetFile("default"),
+      bead: loadPresetFile("bead"),
+      dot: loadPresetFile("dot"),
+    };
+  }
+  return builtins;
+}
+
+function resolveVisual(options: RenderOptions): RendererPreset {
+  const key = options.preset ?? "default";
+  if (options.presets?.[key]) return options.presets[key];
+  return compileRenderStyle(resolveRenderStyle(options));
+}
 
 function fmt(value: number, digits = 2): string {
   return value.toFixed(digits);
@@ -28,10 +43,6 @@ function escapeXml(value: string): string {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
-}
-
-function resolvePreset(name: string | undefined): RendererPreset {
-  return PRESETS[name ?? "default"] ?? PRESETS.default;
 }
 
 function depthSize(point: Point, preset: RendererPreset): number {
@@ -122,7 +133,7 @@ function renderHighlight(
 }
 
 export function render(points: PointDocument, options: RenderOptions = {}): string {
-  const preset = resolvePreset(options.preset);
+  const preset = resolveVisual(options);
   const width = options.width ?? points.canvas.width;
   const height = options.height ?? points.canvas.height;
   const background = options.background ?? points.canvas.background ?? "transparent";
@@ -157,16 +168,14 @@ export function render(points: PointDocument, options: RenderOptions = {}): stri
       preset.cornerRadius,
     );
     const highlight = renderHighlight(point, cx, cy, radius, preset);
-    if (highlight) {
-      body.push(`  <g class="bead" data-cx="${fmt(cx)}" data-cy="${fmt(cy)}">`);
-      body.push(`    ${shapeEl}`);
-      body.push(`    ${highlight}`);
-      body.push(`  </g>`);
-    } else {
-      body.push(`  <g class="bead" data-cx="${fmt(cx)}" data-cy="${fmt(cy)}">`);
-      body.push(`    ${shapeEl}`);
-      body.push(`  </g>`);
-    }
+    const annotate =
+      options.annotate && (point.region || point.layer)
+        ? `${point.region ? ` data-region="${escapeXml(point.region)}"` : ""}${point.layer ? ` data-layer="${escapeXml(point.layer)}"` : ""}`
+        : "";
+    body.push(`  <g class="bead" data-point="1" data-cx="${fmt(cx)}" data-cy="${fmt(cy)}"${annotate}>`);
+    body.push(`    ${shapeEl}`);
+    if (highlight) body.push(`    ${highlight}`);
+    body.push(`  </g>`);
   }
 
   const defs = useShadow
@@ -183,5 +192,7 @@ export function render(points: PointDocument, options: RenderOptions = {}): stri
 }
 
 export function getPreset(name: string): RendererPreset {
-  return resolvePreset(name);
+  return loadBuiltins()[name] ?? loadBuiltins().default;
 }
+
+registerRenderer({ id: "svg", render });
