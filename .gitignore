@@ -16,3 +16,11 @@ out/
 
 # Internal development docs and plans
 docs/
+
+# visual-architecture working files (public diagram assets stay tracked)
+examples/architecture/interview.md
+examples/architecture/diagram-ir.json
+examples/architecture/design-decision.json
+examples/architecture/layout-plan.json
+examples/architecture/component-bindings.json
+examples/architecture/validation-report.md

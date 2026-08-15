@@ -31,26 +31,14 @@ test("CLI layout x preset matrix", () => {
   }
 });
 
-test("CLI rejects unknown preset, layout, density mode, and renderer", () => {
+test("CLI rejects unknown preset, layout, and density mode", () => {
   assert.throws(() => parseArgs(["--image", "a.png", "--preset", "neon"]), /Unknown preset: neon/);
   assert.throws(() => parseArgs(["--image", "a.png", "--layout", "hex"]), /Unknown layout: hex/);
   assert.throws(() => parseArgs(["--image", "a.png", "--density-mode", "random"]), /Unknown density mode: random/);
-  assert.throws(() => parseArgs(["--image", "a.png", "--renderer", "canvas"]), /Unknown renderer: canvas/);
 });
 
-test("CLI bead renderer flags do not select the svg bead preset", () => {
-  const options = parseArgs([
-    "--image",
-    "a.png",
-    "--renderer",
-    "bead",
-    "--grid-size",
-    "20",
-    "--bead-radius",
-    "0.45",
-  ]);
-  assert.equal(options.renderer, "bead");
-  assert.equal(options.gridSize, 20);
-  assert.equal(options.beadRadius, 0.45);
-  assert.equal(options.preset, undefined);
+test("CLI does not expose pooling renderer flags", () => {
+  assert.throws(() => parseArgs(["--image", "a.png", "--renderer", "bead"]), /Unknown argument: --renderer/);
+  assert.throws(() => parseArgs(["--image", "a.png", "--grid-size", "20"]), /Unknown argument: --grid-size/);
+  assert.throws(() => parseArgs(["--image", "a.png", "--bead-radius", "0.45"]), /Unknown argument: --bead-radius/);
 });

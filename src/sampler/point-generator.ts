@@ -7,8 +7,8 @@ import {
   pointInRect,
   roundTo,
 } from "../utils/geometry.ts";
-import { cornerFill, edgeAt, sampleHex, averageCellHex, type RasterImage } from "../utils/image.ts";
-import { pickColor, snapToPalette, loadBeadPalette } from "../utils/palette.ts";
+import { cornerFill, edgeAt, sampleHex, type RasterImage } from "../utils/image.ts";
+import { pickColor } from "../utils/palette.ts";
 import { createPointMeta } from "../representation/point-document.ts";
 import {
   createPoint,
@@ -42,7 +42,6 @@ const DEFAULT_SEED = 42;
 const DEFAULT_WIDTH = 800;
 const DEFAULT_IMAGE_POINTS = 11000;
 const DEFAULT_BEAD_POINTS = 6400;
-const BEAD_PALETTE = loadBeadPalette();
 
 function defaultDepth(region: SemanticRegion): number {
   if (region.depth != null) return region.depth;
@@ -285,13 +284,13 @@ export function generateBeadGrid(
     for (let col = 0; col < cols; col += 1) {
       const x = (col + 0.5) / cols;
       const y = (row + 0.5) / rows;
-      const sampled = averageCellHex(image, col, row, cols, rows);
+      const sampled = sampleHex(image, x, y);
       points.push(
         createPoint({
           x: roundTo(x),
           y: roundTo(y),
           size: roundTo(size, 5),
-          color: snapToPalette(sampled, BEAD_PALETTE),
+          color: sampled,
           opacity: 1,
           style: {
             depth: 0.72,
@@ -311,7 +310,7 @@ export function generateBeadGrid(
     },
     seed,
     points,
-    meta: createPointMeta("bead", "snapped-palette"),
+    meta: createPointMeta("bead", "pixel"),
   });
 }
 

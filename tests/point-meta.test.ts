@@ -43,7 +43,7 @@ test("scatter image generation records pixel color source", () => {
   assert.equal(doc.meta?.colorSource, "pixel");
 });
 
-test("bead grid records snapped palette and still stores unused seed", () => {
+test("bead grid records pixel colors and still stores unused seed", () => {
   const doc = generatePoints(defaultSemantic(1), {
     seed: 99,
     raster: splitRaster(8, 8),
@@ -51,7 +51,7 @@ test("bead grid records snapped palette and still stores unused seed", () => {
     targetPoints: 64,
   });
   assert.equal(doc.meta?.layout, "bead");
-  assert.equal(doc.meta?.colorSource, "snapped-palette");
+  assert.equal(doc.meta?.colorSource, "pixel");
   assert.equal(doc.seed, 99);
 });
 

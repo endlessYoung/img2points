@@ -50,6 +50,7 @@ export {
 export { createSemanticSamplingField, createImportanceSamplingField } from "./sampler/sampling-field.ts";
 export { registerRenderer, getRenderer, createRenderer } from "./renderer/registry.ts";
 export { createSvgRenderer } from "./renderer/SvgRenderer.ts";
+/** Internal pooling renderer; not exposed via CLI. */
 export { createBeadArtRenderer } from "./renderer/bead/index.ts";
 export type { BeadArtParams, BeadArtRenderOptions, BeadArtRenderer } from "./renderer/bead/index.ts";
 export { createCanvasRenderer } from "./renderer/CanvasRenderer.ts";

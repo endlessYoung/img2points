@@ -10,10 +10,16 @@
 </p>
 
 <p align="center">
+  <b>English</b> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <a href="#gallery">Gallery</a> ·
+  <a href="#why-img2points">Why img2points</a> ·
+  <a href="#quick-start">Quick Start</a> ·
   <a href="#architecture">Architecture</a> ·
-  <a href="#中文">中文</a> ·
-  <a href="#english">English</a>
+  <a href="#cli-reference">CLI</a>
 </p>
 
 <p align="center">
@@ -25,286 +31,410 @@
   <a href="https://github.com/endlessYoung/img2points/issues"><img src="https://img.shields.io/github/issues/endlessYoung/img2points" alt="Issues" /></a>
 </p>
 
-```text
-Image  →  Visual Point IR  →  Renderer  →  SVG / PNG / HTML
-              ↑
-     optional Semantic JSON (scatter density only)
-```
+> **img2points is not another one-shot image filter. It is a visual compilation pipeline designed to be saved, inspected, and replayed.**
+>
+> It compiles PNG/JPEG images into a stable **Visual Point IR**, then renders that IR as pointillism, bead art, PNG, or interactive HTML.
 
-Pixel colors come from the photo. After IR is written, restyling does not re-read the image. The same seed always produces the same points.
+## Why img2points
+
+Most image-to-dot scripts lock sampling, randomness, and final appearance into a single render. Changing the resolution, material, or output format means reading the image again, while reproducing an earlier result is often difficult. **img2points separates deterministic sampling from rendering, turning a one-time effect into a reusable visual asset.**
+
+| Core capability                    | What it gives you                                                                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Deterministic by design**        | The same input, configuration, implementation version, and seed produce the same Point JSON—useful for version control, automation, and regression workflows.         |
+| **Visual Point IR**                | Normalized coordinates, sampled colors, depth, shape, and semantic tags live in a standalone document. Once IR exists, re-rendering no longer reads the source image. |
+| **Image-faithful sampling**        | Colors come directly from PNG/JPEG pixels, with local edge information used to preserve visual detail instead of inventing an image from a prompt.                    |
+| **Semantic-aware detail**          | Optional Semantic JSON answers only “where should detail be denser?”, allowing faces, eyes, text, and logos to receive a larger detail budget.                        |
+| **Regular bead grid**              | Sample a regular square-bead grid from the image, using the pixel at each cell center. No cell averaging, palette snap, or render-time pooling.                      |
+| **Multi-output toolchain**         | Produce SVG, PNG, Point JSON, and an interactive lens page from the same workflow, with inspect, validate, and viewer tools for debugging.                            |
+| **Renderer-oriented architecture** | Sampling and rendering have separate responsibilities. The built-in SVG renderer consumes IR, and custom renderers can be registered.                                 |
+| **Schema-backed contracts**        | Semantic and Visual IR JSON Schemas document the data model and make it easier to build structured authoring tools on top.                                            |
+
+### At a glance
+
+| Dimension        | Current support                                      |
+| ---------------- | ---------------------------------------------------- |
+| Inputs           | PNG, JPEG, Semantic JSON, Visual Point IR, SVG       |
+| Sampling layouts | Natural `scatter`, regular `bead` grid               |
+| Core SVG looks   | `default`, `dot`, `bead`                             |
+| Renderers        | Core SVG renderer                                    |
+| Outputs          | SVG, PNG, Point JSON, interactive HTML, Debug Viewer |
+| Reproducibility  | Seeded sampling + stable normalized IR               |
+| Runtime          | Node.js 20+ / TypeScript 5.x                         |
 
 ## Gallery
 
-Same portrait, same seed, two presets.
+The same photograph and seed, expressed through two different sampling and rendering strategies.
+
+<p align="center">
+  <img src="examples/gallery-portrait.png" width="880" alt="Original, bead, and dot comparison of the same portrait" />
+</p>
+
+<p align="center">
+  <sub>
+    <b>Original → Bead → Dot</b>
+    &nbsp;·&nbsp;
+    <code>--layout bead --preset bead</code>
+    &nbsp;·&nbsp;
+    <code>--layout scatter --preset dot</code>
+  </sub>
+</p>
 
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="examples/portrait-reference.png" width="240" alt="Original portrait" /><br />
-      <sub><b>Original</b></sub>
+    <th align="center" width="33%">Original</th>
+    <th align="center" width="33%">Bead</th>
+    <th align="center" width="33%">Dot</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="examples/kapibara-reference.png" width="240" alt="Capybara original" /><br />
+      <sub><b>Capybara</b></sub>
     </td>
-    <td align="center" width="33%">
-      <img src="examples/portrait.png" width="240" alt="Bead preset output" /><br />
-      <sub><b>Bead</b> · <code>--layout bead</code> + <code>--preset bead</code></sub>
+    <td align="center" valign="top">
+      <img src="examples/kapibara.png" width="240" alt="Capybara bead" />
     </td>
-    <td align="center" width="33%">
-      <img src="examples/portrait-dot.png" width="240" alt="Dot preset output" /><br />
-      <sub><b>Dot</b> · <code>--preset dot</code> · closer likeness</sub>
+    <td align="center" valign="top">
+      <img src="examples/kapibara-dot.png" width="240" alt="Capybara dot" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="examples/woody-reference.png" width="240" alt="Woody original" /><br />
+      <sub><b>Woody</b></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="examples/woody.png" width="240" alt="Woody bead" />
+    </td>
+    <td align="center" valign="top">
+      <img src="examples/woody-dot.png" width="240" alt="Woody dot" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="examples/psyduck-reference.png" width="240" alt="Psyduck original" /><br />
+      <sub><b>Psyduck</b></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="examples/psyduck.png" width="240" alt="Psyduck bead" />
+    </td>
+    <td align="center" valign="top">
+      <img src="examples/psyduck-dot.png" width="240" alt="Psyduck dot" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top">
+      <img src="examples/shiba-reference.png" width="240" alt="Shiba original" /><br />
+      <sub><b>Shiba</b></sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="examples/shiba.png" width="240" alt="Shiba bead" />
+    </td>
+    <td align="center" valign="top">
+      <img src="examples/shiba-dot.png" width="240" alt="Shiba dot" />
     </td>
   </tr>
 </table>
 
-Interactive lens page (magnify near the pointer): [examples/portrait-interactive.html](examples/portrait-interactive.html)
+- Interactive local-magnification lens: [examples/portrait-interactive.html](examples/portrait-interactive.html)
+- Semantic v2 examples: [examples/semantic-v2/](examples/semantic-v2/)
 
-Coarser circular bead art from the same IR (no re-sample): `--renderer bead --grid-size 20` or `npm run bead-art`.
+## Quick Start
+
+### 1. Install
+
+[Node.js 20+](https://nodejs.org/) is required.
+
+```bash
+git clone https://github.com/endlessYoung/img2points.git
+cd img2points
+npm ci
+```
+
+### 2. Photo → pointillism SVG / PNG / Point IR
+
+```bash
+npx tsx src/cli.ts \
+  --image examples/portrait-reference.png \
+  --layout scatter \
+  --preset dot \
+  --seed 42 \
+  --points out/portrait-points.json \
+  --out out/portrait-dot.svg \
+  --png out/portrait-dot.png
+```
+
+This stores the sampled result in `out/portrait-points.json`. Everything after this step can work without the original image.
+
+### 3. The same IR → another visual language
+
+```bash
+# Switch to rounded-square beads without reading the image again
+npx tsx src/cli.ts \
+  --from-points out/portrait-points.json \
+  --preset bead \
+  --width 1600 \
+  --out out/portrait-square-beads.svg
+```
+
+### 4. Photo → regular bead grid
+
+```bash
+npx tsx src/cli.ts \
+  --image examples/portrait-reference.png \
+  --layout bead \
+  --preset bead \
+  --seed 42 \
+  --target-points 6400 \
+  --points out/bead-grid.json \
+  --out out/bead-grid.svg \
+  --png out/bead-grid.png
+```
+
+> Always prefer the explicit `--layout bead --preset bead` combination. Selecting bead layout implicitly through `--preset bead` is compatibility behavior and is planned for removal.
 
 ## Architecture
 
+<p align="center">
+  <a href="examples/architecture/diagram.html">
+    <img src="examples/architecture/diagram.png" alt="img2points architecture: PNG/JPEG is sampled into Visual Point IR, then rendered to SVG, PNG, HTML, and Point JSON" width="100%" />
+  </a>
+</p>
+
+The architectural center is **Visual Point IR**, not SVG. The sampler creates points; renderers only consume them. Once image colors are written into IR, changing output size, visual treatment, or renderer does not read the image again.
+
+### Two control planes: Layout ≠ Preset
+
+| Control    | Stage         | Responsibility                                | Values                     |
+| ---------- | ------------- | --------------------------------------------- | -------------------------- |
+| `--layout` | Sampling      | How points are placed and how color enters IR | `scatter` / `bead`         |
+| `--preset` | SVG rendering | How the SVG renderer draws each point         | `default` / `dot` / `bead` |
+
+**`--layout bead --preset bead`** builds a regular grid during sampling, reads the pixel at each cell center (no cell average, no palette snap, no pooling), and draws every IR point as a rounded-square bead.
+
+## Semantic-guided Sampling
+
+Semantic JSON is an optional visual control layer. It can be authored by hand or supplied by an upstream vision model. img2points does not bind itself to a commercial Vision API, and it never asks a model to emit thousands of points or raw SVG.
+
+```bash
+npx tsx src/cli.ts \
+  --image examples/portrait-reference.png \
+  examples/portrait-semantic.json \
+  --layout scatter \
+  --density-mode semantic \
+  --total-points 8000 \
+  --preserve-edges true \
+  --preset dot \
+  --seed 42 \
+  --points out/portrait-semantic.json \
+  --out out/portrait-semantic.svg
+```
+
+| Mode               | Color source                                       | Role of Semantic JSON                                                                                          |
+| ------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Image only         | Image pixels                                       | Uses a default full-frame semantic document for base scatter or bead sampling                                  |
+| Image + `scatter`  | Image pixels                                       | Controls local density, importance, and semantic tags; semantic mode can reinforce important regions and edges |
+| Image + `bead`     | Cell-average color + built-in palette quantization | Regions and composition do not affect sampling; background settings remain available                           |
+| Semantic JSON only | Region palettes                                    | Controls regions, colors, density, hierarchy, composition, and shape                                           |
+
+Semantic v2 supports nested regions, palette inheritance, and parent metadata. See [schema/semantic.schema.json](schema/semantic.schema.json) for the contract and [examples/semantic-v2/](examples/semantic-v2/) for examples.
+
+## Visual Point IR
+
+Visual Point IR is the stable contract between sampling and rendering. Coordinates, size, and importance use normalized values, so output resolution can change without recomputing the composition.
+
+```json
+{
+  "version": "1.0",
+  "canvas": {
+    "width": 800,
+    "height": 800,
+    "background": "#F4EFE6"
+  },
+  "seed": 42,
+  "points": [
+    {
+      "id": "p0",
+      "x": 0.46,
+      "y": 0.38,
+      "color": "#E4A45A",
+      "size": 0.018,
+      "opacity": 0.96,
+      "semantic": "face",
+      "region": "face",
+      "importance": 0.92,
+      "style": {
+        "shape": "circle",
+        "rotation": 6,
+        "depth": 0.78
+      }
+    }
+  ],
+  "meta": {
+    "layout": "scatter",
+    "colorSource": "pixel",
+    "generator": "img2points@1.x"
+  }
+}
+```
+
+Why the IR matters:
+
+- **Reproducible** — identical input, options, implementation version, and seed produce identical Point JSON.
+- **Portable** — renderers do not depend on the source image or directly consume Semantic documents.
+- **Re-renderable** — the same data can target another size, preset, background, or renderer.
+- **Inspectable** — points may carry `semantic`, `region`, `layer`, `importance`, and custom metadata.
+- **Backward-compatible** — legacy flat Point JSON is lifted into canonical Visual Point IR when read.
+
+See [schema/visual-ir.schema.json](schema/visual-ir.schema.json) and [examples/visual-ir.json](examples/visual-ir.json) for the full format.
+
+## Output Pipeline
+
+| Output           | Flag       | Best suited for                                                            |
+| ---------------- | ---------- | -------------------------------------------------------------------------- |
+| SVG              | `--out`    | Web use, design tools, vector assets, and later editing                    |
+| PNG              | `--png`    | Social media, previews, and bitmap delivery                                |
+| Point JSON       | `--points` | Sampling cache, version control, re-rendering, and programmatic processing |
+| Interactive HTML | `--html`   | A presentation page with pointer-local point magnification                 |
+| Debug Viewer     | `--viewer` | Zoom, pan, layer/region filtering, and sampling diagnostics                |
+
+```bash
+# SVG → PNG
+npx tsx src/cli.ts \
+  --from-svg out/portrait-dot.svg \
+  --png out/portrait-dot.png \
+  --width 1600
+
+# Inspect, validate, and visualize Point IR
+npx tsx src/cli.ts --inspect out/portrait-points.json
+npx tsx src/cli.ts --validate out/portrait-points.json
+npx tsx src/cli.ts \
+  --from-points out/portrait-points.json \
+  --viewer out/portrait-debug.html
+```
+
+## CLI Reference
+
+```bash
+npx tsx src/cli.ts --help
+```
+
+| Flag                               | Description                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `<semantic.json>`                  | Optional positional input; use it as an image-density control layer or as a standalone image-free input    |
+| `--image <file>`                   | Read PNG/JPEG pixels and local edge information                                                            |
+| `--from-points <file>`             | Re-render existing Visual Point IR without reading an image                                                |
+| `--from-svg <file>`                | Convert an existing SVG to PNG; requires `--png`                                                           |
+| `--layout scatter\|bead`           | Image-sampling layout; explicit selection is recommended                                                   |
+| `--preset default\|dot\|bead`      | Appearance for the SVG renderer                                                                            |
+| `--seed <n>`                       | Deterministic random seed; defaults to `42`                                                                |
+| `--target-points <n>`              | Target scale / base budget for image sampling; defaults to roughly `11000` for scatter and `6400` for bead |
+| `--total-points <n>`               | Alias of `--target-points`; semantic sampling treats it as the global base budget                          |
+| `--density-mode uniform\|semantic` | Semantic mode adds detail around high-importance / high-density regions on top of base coverage            |
+| `--preserve-edges true\|false`     | Reinforce image edges in semantic-density mode; defaults to `true`                                         |
+| `--width <n>` / `--height <n>`     | Output canvas dimensions; height defaults from the input aspect ratio                                      |
+| `--background <color>`             | Override the canvas background, for example `#F4EFE6` or `transparent`                                     |
+| `--points <file>`                  | Generate and save Visual Point IR                                                                          |
+| `--out <file.svg>`                 | Write SVG; when no output file is selected, SVG is written to stdout                                       |
+| `--png <file.png>`                 | Also write PNG                                                                                             |
+| `--html <file.html>`               | Write the interactive lens page                                                                            |
+| `--inspect <file>`                 | Print point, region, layer, and occupancy statistics                                                       |
+| `--validate <file>`                | Run structural runtime checks on Semantic or Point JSON                                                    |
+| `--viewer <file.html>`             | Write the developer-oriented Point IR Debug Viewer                                                         |
+
+> `--target-points` and `--total-points` are visual budgets, not strict final-count guarantees. Grid dimensions are rounded to the canvas ratio, while edge and Semantic enhancement may append points.
+
+## TypeScript API
+
+The repository currently exposes a **TypeScript source-first** API intended for use through `tsx` inside the repository or through an upstream bundler.
+
+```ts
+import { writeFileSync } from "node:fs";
+import { runPipeline } from "./src/index.ts";
+
+const { points, svg } = runPipeline({
+  image: "examples/portrait-reference.png",
+  generate: {
+    layout: "scatter",
+    seed: 42,
+    targetPoints: 8000,
+  },
+  render: {
+    preset: "dot",
+    width: 1200,
+  },
+});
+
+writeFileSync("out/portrait-points.json", JSON.stringify(points, null, 2));
+writeFileSync("out/portrait.svg", svg ?? "");
+```
+
+The root API also exports:
+
+- Sampling: `generatePoints`, `createSamplingEngine`, `createPointSampler`
+- Representation: `createPoint`, `createVisualScene`, `toVisualScene`
+- Rendering: `createSvgRenderer`, `registerRenderer`
+- Tooling: `renderSvg`, `exportPng`, `exportHtml`, `inspectPointDocument`
+
+## Design Principles
+
+1. **Data before pixels** — create a durable visual representation before deciding how it should finally look.
+2. **Determinism over accidental beauty** — randomness must be seed-controlled and every result must be replayable.
+3. **Semantics steer density, not color** — with a reference image, Semantic JSON chooses where to focus while real pixels provide color.
+4. **Renderers never generate points** — a renderer reads Visual Point IR; it does not own sampling logic or read the image again.
+5. **Models describe; code constructs** — AI may describe visual structure, but geometry, point placement, color sampling, and rendering remain code-driven.
+
+## Project Structure
+
 ```text
-Image  →  Analyzer  →  Sampler  →  Visual Point IR  →  Renderer  →  SVG
-   │                      ↑                ↑
-   │              optional Semantic    --from-points
-   └──────── pixel colors ─────────────┘
-                      │
-                      IR 之后不再读图
+src/
+├── analyzer/        Semantic input normalization and usage rules
+├── core/            Pipeline and public type contracts
+├── representation/  Visual Point IR, validation, and legacy migration
+├── sampler/         Scatter, semantic density, and bead-grid sampling
+├── renderer/        SVG renderer, registry, and output adapters
+└── utils/           Image decoding, pixel sampling, edges, and palettes
+schema/              Semantic / Point / Visual IR JSON Schemas
+presets/             Dot, bead, default looks, and bead palette
+examples/            Images, IR, Semantic v1/v2, and interactive outputs
+tests/               Determinism, sampling, IR, renderer, CLI, and tooling tests
 ```
 
-三套旋钮互不替代：
+## Quality & Scope
 
-| 旋钮 | 作用 | 例子 |
-| --- | --- | --- |
-| `--layout` | **采样**：点怎么铺 | `scatter` 散点 / `bead` 网格写入 IR |
-| `--preset` | **核心 SVG 外观** | `dot` 圆点 / `bead` 圆角方珠（有多少点画多少颗） |
-| `--renderer` | **选用哪套渲染器** | `svg`（默认）/ `bead`（渲染时池化成圆珠拼豆） |
+The automated test suite covers these critical contracts:
 
-`--renderer bead` 不走核心 SVG renderer。同一份 IR 用 `--grid-size` 改疏密，不必重新采样。细节见 [SKILL.md](SKILL.md)。
+- Reproducible Point IR and SVG for the same seed
+- PNG/JPEG pixel sampling and format detection
+- Semantic density, importance, and edge reinforcement
+- Normalized coordinates and cross-resolution re-rendering
+- Visual IR validation, legacy Point JSON migration, and JSON round trips
+- SVG renderer and custom renderer registration
+- SVG → PNG, interactive HTML, and Debug Viewer output
 
-## Features
+Current boundaries:
 
-<table>
-  <tr>
-    <td>
-      <b>Pixel sampling</b><br />
-      <sub>PNG / JPEG colors and silhouette</sub>
-    </td>
-    <td>
-      <b>Deterministic</b><br />
-      <sub>Same seed → same Point JSON</sub>
-    </td>
-    <td>
-      <b>Layout ≠ preset ≠ renderer</b><br />
-      <sub>Sample, style, or swap the engine</sub>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <b>Normalized coords</b><br />
-      <sub>Resize the canvas, keep composition</sub>
-    </td>
-    <td>
-      <b>Re-render later</b><br />
-      <sub>Save IR, swap preset or bead gridSize</sub>
-    </td>
-    <td>
-      <b>Bead Art Renderer</b><br />
-      <sub>Pool IR into circular beads, no re-sample</sub>
-    </td>
-  </tr>
-</table>
+- The built-in Analyzer does not call a vision model. Semantic JSON comes from a person or an upstream AI/CV system.
+- Stable input currently focuses on PNG/JPEG, with a Node.js runtime for offline asset generation.
+- The project does not perform foreground segmentation or automatic background removal. Edges reinforce detail; they are not semantic masks.
+- Stable rendering path is SVG. Canvas and Particle remain extension directions.
 
----
-
-## 中文
-
-把一张 PNG/JPEG 变成圆点点阵或拼豆风格的矢量图，也可导出 PNG，以及带局部放大的交互页面。这是一个 **图片技能**：颜色和轮廓来自 `--image`，不要用一句话去生成图。
-
-管线是 **Image → Visual Point IR → Renderer**。Semantic JSON **可选**。有照片时它只在 `--layout scatter` 下加密眼睛、嘴唇、文字等区域；`--layout bead` 忽略 regions。模型只准写 Semantic，不准直接出 SVG 或逐点。IR 写好之后换 preset / renderer 不再读图。
-
-### 安装
-
-需要 Node.js 20+。
+## Development
 
 ```bash
-git clone https://github.com/endlessYoung/img2points.git
-cd img2points
-npm install
-```
-
-### 快速开始
-
-```bash
-# 照片 → 拼豆 PNG（采样网格 + 核心 SVG 圆角方珠）
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --png out-bead.png
-
-# 照片 → 圆点 PNG（更接近原图）
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --width 800 --png out-dot.png
-
-# 照片 → Bead Art Renderer（渲染时池化成圆珠，默认 20 列）
-npx tsx src/cli.ts --image examples/portrait-reference.png --layout bead --renderer bead --grid-size 20 --bead-radius 0.45 --out out/bead-art.svg --png out/bead-art.png
-```
-
-或 `npm run bead-art`（默认 `examples/portrait-reference.png` → `out/bead-art.svg`）。
-
-### 用法
-
-```bash
-# 照片 → 圆点 SVG + Point JSON
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --out examples/portrait-dot.svg --points examples/portrait-points.json
-
-# 照片 → 拼豆 SVG / PNG / 交互页（--preset bead，有多少点画多少颗）
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 \
-  --out examples/portrait.svg --points examples/portrait-points.json \
-  --png examples/portrait.png --html examples/portrait-interactive.html
-
-# 已有 Point JSON → 换疏密的圆珠拼豆（不再读图）
-npx tsx src/cli.ts --from-points examples/portrait-points.json --renderer bead --grid-size 40 --out out/bead-art.svg
-
-# 照片 + Semantic 密度 overlay（仅 scatter）
-npx tsx src/cli.ts --image examples/portrait-reference.png examples/portrait-semantic.json \
-  --preset dot --layout scatter --seed 42 --out examples/portrait-dot.svg
-
-# 已有 Point JSON 再渲染（核心 SVG preset）
-npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --out examples/portrait.svg
-
-# SVG → PNG
-npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
-```
-
-### CLI
-
-| 参数 | 说明 |
-| --- | --- |
-| `--image` | 从 PNG/JPEG 采样颜色和轮廓 |
-| `--layout scatter\|bead` | 采样布局。`bead` 把网格写入 IR。未写时 `--preset bead` 仍默认 `bead` 布局（兼容，将弃用） |
-| `--preset default\|bead\|dot` | 核心 SVG renderer 的外观。还原原图用 `dot`，圆角方珠用 `bead` |
-| `--renderer svg\|bead` | 选用渲染器。`bead` 是独立拼豆引擎（网格吸附 + 圆珠 + 有限色板），不走 `--preset` |
-| `--grid-size` | 仅 `--renderer bead`：列数。行数跟画布比例走。默认 20 |
-| `--bead-radius` | 仅 `--renderer bead`：珠半径相对格子边长。默认 0.45 |
-| `--seed` | 可复现随机 |
-| `--width` `--height` | 输出像素尺寸 |
-| `--target-points` | 图像模式点数（scatter 约 11000，bead 约 6400） |
-| `--background` | 画布底色，如 `#F4EFE6` 或 `transparent` |
-| `--out` | 写出 SVG |
-| `--points` | 写出 Point JSON（Visual Point IR） |
-| `--png` | 写出 PNG |
-| `--html` | 写出交互 HTML |
-| `--from-points` | 从已有 IR 渲染，不再读图 |
-| `--from-svg` | 已有 SVG 转 PNG |
-| `--inspect` | 调试：打印点数 / region / layer |
-| `--validate` | 调试：校验 Semantic 或 Point JSON |
-| `--viewer` | 调试：缩放、拖拽、显隐 layer（不是产品页） |
-
-### Preset 与 Renderer
-
-| 选项 | 层 | 效果 |
-| --- | --- | --- |
-| `--preset default` | SvgRenderer | 普通点阵，轻微阴影和高光 |
-| `--preset bead` | SvgRenderer | 圆角方珠 + 软阴影。网格与色板来自 `--layout bead` |
-| `--preset dot` | SvgRenderer | 纯圆点，更接近原图 |
-| `--renderer bead` | BeadArtRenderer | 把 IR 池化成圆形珠；`--grid-size` 改疏密，`--bead-radius` 改珠径 |
-
-点坐标是归一化的，改画布尺寸不会改变构图。同一份 Point JSON 可以反复渲染成不同尺寸、preset，或交给 Bead Art Renderer 做不同 `gridSize`。`gridSize` 只能变粗或持平，不能比 IR 更细。
-
-```bash
+# Run the complete test suite
 npm test
 ```
 
----
+Issues, feature proposals, and real-world examples are welcome through [GitHub Issues](https://github.com/endlessYoung/img2points/issues). Pull requests around renderers, sampling strategies, Schemas, and the example gallery are especially useful.
 
-## English
+## Roadmap
 
-Turn a PNG/JPEG into dotted pointillism or fuse-bead SVG. You can also export PNG, or an HTML page with local magnification near the pointer. This skill is **image-in**: colors and silhouette come from `--image`. Do not generate pictures from a text prompt.
-
-The pipeline is **Image → Visual Point IR → Renderer**. Semantic JSON is optional. With a photo it only boosts density (eyes, lips, type) under `--layout scatter`. `--layout bead` ignores regions. The model may write Semantic JSON; it must not emit SVG or individual points. After IR is written, swapping preset or renderer does not re-read the photo.
-
-### Install
-
-Node.js 20+.
-
-```bash
-git clone https://github.com/endlessYoung/img2points.git
-cd img2points
-npm install
-```
-
-### Quick start
-
-```bash
-# Photo → bead PNG (sample grid + SVG rounded squares)
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 --png out-bead.png
-
-# Photo → dotted PNG (closer likeness)
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --width 800 --png out-dot.png
-
-# Photo → Bead Art Renderer (pool IR into circular beads; default 20 columns)
-npx tsx src/cli.ts --image examples/portrait-reference.png --layout bead --renderer bead --grid-size 20 --bead-radius 0.45 --out out/bead-art.svg --png out/bead-art.png
-```
-
-Or `npm run bead-art` (default `examples/portrait-reference.png` → `out/bead-art.svg`).
-
-### Usage
-
-```bash
-# Photo → dotted SVG + Point JSON
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset dot --seed 42 --out examples/portrait-dot.svg --points examples/portrait-points.json
-
-# Photo → bead SVG / PNG / lens page (--preset bead; one glyph per IR point)
-npx tsx src/cli.ts --image examples/portrait-reference.png --preset bead --seed 42 --width 800 \
-  --out examples/portrait.svg --points examples/portrait-points.json \
-  --png examples/portrait.png --html examples/portrait-interactive.html
-
-# Existing Point JSON → circular bead art at another grid size (no image)
-npx tsx src/cli.ts --from-points examples/portrait-points.json --renderer bead --grid-size 40 --out out/bead-art.svg
-
-# Photo + Semantic density overlay (scatter only)
-npx tsx src/cli.ts --image examples/portrait-reference.png examples/portrait-semantic.json \
-  --preset dot --layout scatter --seed 42 --out examples/portrait-dot.svg
-
-# Re-render from Point JSON (core SVG preset)
-npx tsx src/cli.ts --from-points examples/portrait-points.json --preset bead --out examples/portrait.svg
-
-# SVG → PNG
-npx tsx src/cli.ts --from-svg examples/portrait.svg --png examples/portrait.png
-```
-
-### CLI
-
-| Flag | Meaning |
-| --- | --- |
-| `--image` | Sample colors and silhouette from a PNG/JPEG |
-| `--layout scatter\|bead` | Sampling layout. `bead` writes a grid into IR. Unspecified `--preset bead` still defaults to `bead` layout (compat, deprecated) |
-| `--preset default\|bead\|dot` | Look for the core SVG renderer. `dot` for likeness, `bead` for rounded-square beads |
-| `--renderer svg\|bead` | Which renderer. `bead` is the standalone bead-art engine (grid snap + circles + limited palette); it ignores `--preset` |
-| `--grid-size` | `--renderer bead` only: bead columns. Rows follow canvas aspect. Default 20 |
-| `--bead-radius` | `--renderer bead` only: circle radius as a fraction of cell size. Default 0.45 |
-| `--seed` | Reproducible randomness |
-| `--width` `--height` | Output pixel size |
-| `--target-points` | Image-mode count (scatter ~11000, bead ~6400) |
-| `--background` | Canvas fill, e.g. `#F4EFE6` or `transparent` |
-| `--out` | Write SVG |
-| `--points` | Write Point JSON (Visual Point IR) |
-| `--png` | Write PNG |
-| `--html` | Write interactive HTML |
-| `--from-points` | Render an existing IR without reading the image |
-| `--from-svg` | Convert an existing SVG to PNG |
-| `--inspect` | Debug: print point / region / layer counts |
-| `--validate` | Debug: check Semantic or Point JSON |
-| `--viewer` | Debug: zoom, pan, hide layers (not a product UI) |
-
-### Presets vs renderer
-
-| Option | Layer | Look |
-| --- | --- | --- |
-| `--preset default` | SvgRenderer | Standard pointillism, light shadow and highlight |
-| `--preset bead` | SvgRenderer | Rounded squares + soft shadow. Grid and palette snap come from `--layout bead` |
-| `--preset dot` | SvgRenderer | Flat circles, closer to the photo |
-| `--renderer bead` | BeadArtRenderer | Pool IR into circular beads; `--grid-size` sets coarseness, `--bead-radius` sets fill |
-
-Point coordinates are normalized, so changing canvas size does not change composition. The same Point JSON can be re-rendered at another size or preset, or passed to the Bead Art Renderer with a different `gridSize`. `gridSize` can only coarsen or match the IR; it cannot invent finer detail.
-
-```bash
-npm test
-```
+- Injectable Analyzer / Sampler / Renderer pipeline
+- Stricter global point budgets and runtime JSON Schema validation
+- Canvas / Particle renderers
+- Standard npm package, type declarations, and CLI binary
+- Benchmarks and performance work for large point scenes
 
 ## License
 

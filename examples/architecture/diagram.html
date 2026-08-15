@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-export-filename="img2points-architecture">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>img2points Architecture</title>
+  <style>
+    :root { --canvas-bg: #F5F5F7; --text: #1D1D1F; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: SF Pro Text, Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--canvas-bg);
+      color: var(--text);
+    }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+    }
+    .toolbar button {
+      font: inherit;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
+      background: color-mix(in srgb, var(--text) 6%, var(--canvas-bg));
+      color: var(--text);
+    }
+    .stage { padding: 24px; overflow: auto; }
+    svg#diagram { display: block; max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <strong>img2points Architecture</strong>
+    <button type="button" data-export-png>导出 PNG</button>
+    <span data-export-status aria-live="polite" style="font-size:13px;opacity:0.7"></span>
+  </div>
+  <div class="stage">
+    <svg style="font-family: SF Pro Text, Inter, -apple-system, BlinkMacSystemFont, sans-serif;" id="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2544 420" width="2544" height="420" role="img" aria-label="img2points Architecture">
+  <defs>
+    <marker id="arrow-main" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#0071E3"/>
+    </marker>
+    <filter id="soft-shadow" x="-8%" y="-8%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#1D1D1F" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <g id="background">
+    <rect width="2544" height="420" fill="#F5F5F7"/>
+    <text x="48" y="44" fill="#1D1D1F" font-size="21" font-weight="600">img2points Architecture</text>
+  </g>
+
+  <g id="containers">
+    <rect x="48" y="72" width="268" height="304" rx="16" fill="#FFFFFF"/>
+    <rect x="408" y="72" width="628" height="304" rx="16" fill="#EBEBF0"/>
+    <rect x="1128" y="72" width="288" height="304" rx="16" fill="#FFFFFF"/>
+    <rect x="1508" y="72" width="268" height="304" rx="16" fill="#EBEBF0"/>
+    <rect x="1868" y="72" width="628" height="304" rx="16" fill="#FFFFFF"/>
+  </g>
+
+  <g id="annotations"></g>
+
+  <g id="edges" fill="none" stroke="#0071E3" stroke-width="2.25" stroke-linecap="butt" stroke-linejoin="miter" marker-end="url(#arrow-main)">
+    <polyline points="292,172 432,172"/>
+    <polyline points="652,172 792,172"/>
+    <polyline points="1012,172 1152,172"/>
+    <polyline points="1392,172 1532,172"/>
+    <polyline points="1752,172 1892,172"/>
+    <polyline points="2112,172 2252,172"/>
+    <polyline points="1272,208 1272,288"/>
+    <polyline points="2002,204 2002,288"/>
+  </g>
+
+  <g id="edge-labels">
+    <g><rect x="317" y="126" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="362" y="148" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">pixels</text></g>
+    <g><rect x="677" y="126" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="722" y="148" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">raster</text></g>
+    <g><rect x="1037" y="126" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="1082" y="148" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">points</text></g>
+    <g><rect x="1417" y="126" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="1462" y="148" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">consume</text></g>
+    <g><rect x="1777" y="126" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="1822" y="148" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">draw</text></g>
+    <g><rect x="2137" y="126" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="2182" y="148" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">resvg</text></g>
+    <g><rect x="1227" y="230" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="1272" y="252" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">serialize</text></g>
+    <g><rect x="1957" y="228" width="90" height="36" rx="6" fill="#FFFFFF" stroke="#E5E5EA"/><text x="2002" y="250" text-anchor="middle" fill="#6E6E73" font-size="11" font-weight="500">lens</text></g>
+  </g>
+
+  <g id="region-labels" fill="#1D1D1F" font-size="15" font-weight="700">
+    <text x="72" y="108">Input</text>
+    <text x="432" y="108">Sampling</text>
+    <text x="1152" y="108">Representation</text>
+    <text x="1532" y="108">Rendering</text>
+    <text x="1892" y="108">Output</text>
+  </g>
+
+  <g id="nodes">
+    <g id="n-image" filter="url(#soft-shadow)">
+      <rect x="72" y="140" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
+      <rect x="88" y="162" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
+    </g>
+    <g id="n-decoder" filter="url(#soft-shadow)">
+      <rect x="432" y="140" width="220" height="64" rx="12" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.75"/>
+      <rect x="448" y="160" width="16" height="16" rx="4" fill="none" stroke="#0071E3" stroke-width="1.5"/>
+    </g>
+    <g id="n-sampler" filter="url(#soft-shadow)">
+      <rect x="792" y="140" width="220" height="64" rx="12" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.75"/>
+      <rect x="808" y="160" width="16" height="16" rx="4" fill="none" stroke="#0071E3" stroke-width="1.5"/>
+    </g>
+    <g id="n-ir" filter="url(#soft-shadow)">
+      <rect x="1152" y="136" width="240" height="72" rx="12" fill="#F5F4FF" stroke="#5E5CE6" stroke-width="2"/>
+      <ellipse cx="1174" cy="162" rx="9" ry="4" fill="none" stroke="#5E5CE6" stroke-width="1.4"/>
+      <path d="M1165 162 V178 C1165 181 1183 181 1183 178 V162" fill="none" stroke="#5E5CE6" stroke-width="1.4"/>
+    </g>
+    <g id="n-renderer" filter="url(#soft-shadow)">
+      <rect x="1532" y="140" width="220" height="64" rx="12" fill="#FFFFFF" stroke="#0071E3" stroke-width="1.75"/>
+      <rect x="1548" y="160" width="16" height="16" rx="4" fill="none" stroke="#0071E3" stroke-width="1.5"/>
+    </g>
+    <g id="n-svg" filter="url(#soft-shadow)">
+      <rect x="1892" y="140" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
+      <rect x="1908" y="162" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
+    </g>
+    <g id="n-png" filter="url(#soft-shadow)">
+      <rect x="2252" y="140" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
+      <rect x="2268" y="162" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
+    </g>
+    <g id="n-html" filter="url(#soft-shadow)">
+      <rect x="1892" y="288" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
+      <rect x="1908" y="310" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
+    </g>
+    <g id="n-points" filter="url(#soft-shadow)">
+      <rect x="1162" y="288" width="220" height="64" rx="12" fill="#FFF8F5" stroke="#C93400" stroke-width="1.5"/>
+      <rect x="1178" y="310" width="14" height="18" rx="2" fill="none" stroke="#C93400" stroke-width="1.4"/>
+    </g>
+  </g>
+
+  <g id="node-labels" fill="#1D1D1F" font-size="12" font-weight="500" text-anchor="middle">
+    <text x="190" y="176">PNG / JPEG</text>
+    <text x="550" y="176">Raster Decoder</text>
+    <text x="910" y="176">Sampling Engine</text>
+    <text x="1280" y="176">Visual Point IR</text>
+    <text x="1650" y="176">SVG Renderer</text>
+    <text x="2010" y="176">SVG</text>
+    <text x="2370" y="176">PNG</text>
+    <text x="2010" y="324">Interactive HTML</text>
+    <text x="1272" y="324">Point JSON</text>
+  </g>
+</svg>
+  </div>
+  <script>
+/**
+ * Fixed PNG export runtime for artifact shell (G11).
+ * Expects: svg#diagram (or [data-diagram-svg]), button[data-export-png]
+ *
+ * Uses a data: URL (not blob:) so file:// pages and broken-quote recovery still rasterize.
+ */
+(function () {
+  function findSvg() {
+    return (
+      document.querySelector("svg#diagram") ||
+      document.querySelector("[data-diagram-svg]") ||
+      document.querySelector(".stage svg") ||
+      document.querySelector("svg")
+    );
+  }
+
+  /** Repair common attribute breakage: style="font-family: "Foo", Bar;" */
+  function sanitizeSvgSource(source) {
+    let s = source;
+    if (!s.includes("xmlns=")) {
+      s = s.replace(/<svg\b/, '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+    // Collapse illegal nested double-quotes inside style="..."
+    s = s.replace(/\sstyle\s*=\s*"([^"]*)"/gi, function (_m, styleBody) {
+      // If serializer already truncated, also try to read from live element — handled upstream
+      var cleaned = String(styleBody)
+        .replace(/font-family\s*:\s*[^;]*/i, function (ff) {
+          return ff.replace(/"/g, "'");
+        })
+        .replace(/"/g, "'");
+      return ' style="' + cleaned + '"';
+    });
+    return s;
+  }
+
+  function exportPng() {
+    const svg = findSvg();
+    if (!svg) {
+      alert("导出失败：未找到示意图 SVG（需要 svg#diagram）");
+      return;
+    }
+    const status = document.querySelector("[data-export-status]");
+    if (status) status.textContent = "正在导出…";
+
+    const serializer = new XMLSerializer();
+    let source = sanitizeSvgSource(serializer.serializeToString(svg));
+    // Prefer live computed font if style was mangled
+    try {
+      const ff = window.getComputedStyle(svg).fontFamily;
+      if (ff && /font-family\s*:\s*$/i.test(source) === false) {
+        if (!/font-family/i.test(source)) {
+          source = source.replace(/<svg\b/, '<svg style="font-family: ' + ff.replace(/"/g, "'") + ';"');
+        }
+      }
+    } catch (_) {}
+
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const w = (vb && vb.width) || svg.clientWidth || Number(svg.getAttribute("width")) || 1200;
+    const h = (vb && vb.height) || svg.clientHeight || Number(svg.getAttribute("height")) || 800;
+    const scale = 2;
+    const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext("2d");
+        const bg =
+          getComputedStyle(document.documentElement).getPropertyValue("--canvas-bg").trim() ||
+          "#ffffff";
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(function (png) {
+          if (!png) {
+            if (status) status.textContent = "导出失败";
+            alert("导出失败：无法编码 PNG");
+            return;
+          }
+          const a = document.createElement("a");
+          const name =
+            document.documentElement.getAttribute("data-export-filename") ||
+            document.title ||
+            "diagram";
+          a.download = name.replace(/\s+/g, "-") + ".png";
+          a.href = URL.createObjectURL(png);
+          a.click();
+          URL.revokeObjectURL(a.href);
+          if (status) status.textContent = "PNG 已导出";
+        }, "image/png");
+      } catch (err) {
+        if (status) status.textContent = "导出失败";
+        alert("导出失败：" + (err && err.message ? err.message : String(err)));
+      }
+    };
+    img.onerror = function () {
+      if (status) status.textContent = "导出失败";
+      alert("导出失败：SVG 无法光栅化（请检查 SVG 属性引号 / 字体）");
+    };
+    img.src = url;
+  }
+
+  function bind() {
+    document.querySelectorAll("[data-export-png]").forEach(function (el) {
+      el.addEventListener("click", exportPng);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bind);
+  } else {
+    bind();
+  }
+})();
+
+  </script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+/** Grid-pooling bead renderer. Kept internally; not exposed via CLI. */
 import type { RenderOutput, Renderer, VisualScene } from "../../types.ts";
 import { loadBeadPalette } from "../../utils/palette.ts";
 import { beadGridShape, snapPointsToBeadGrid } from "./grid.ts";

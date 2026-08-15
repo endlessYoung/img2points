@@ -1,5 +1,6 @@
 /**
- * Demo: image → Visual Point IR → Bead Art SVG
+ * Internal pooling demo (not a public CLI path).
+ * Image → Visual Point IR → grid-pooled circular beads.
  *
  *   npx tsx examples/bead-art/demo.ts [image] [out.svg]
  */

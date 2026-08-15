@@ -52,7 +52,7 @@ test("image sampling is deterministic for the same seed", () => {
   assert.deepEqual(a, b);
 });
 
-test("bead layout uses a regular grid, uniform size, and snapped colors", () => {
+test("bead layout uses a regular grid, uniform size, and cell-center pixel colors", () => {
   const raster = splitRaster(32, 32);
   const doc = generatePoints(defaultSemantic(1), {
     seed: 1,
@@ -67,6 +67,10 @@ test("bead layout uses a regular grid, uniform size, and snapped colors", () => 
   assert.equal(ys.length, 8);
   assert.ok(doc.points.every((point) => point.size === doc.points[0]?.size));
   assert.ok(doc.points.every((point) => visualShape(point) === "rounded-square"));
+  const left = doc.points.filter((point) => point.x < 0.4);
+  const right = doc.points.filter((point) => point.x > 0.6);
+  assert.ok(left.length > 0 && left.every((point) => point.color === "#DC1E1E"));
+  assert.ok(right.length > 0 && right.every((point) => point.color === "#1428D2"));
 });
 
 function overlayPatch(type: "mass" | "detail", density: number, importance: number) {

@@ -52,19 +52,7 @@ npx tsx src/cli.ts --image photo.png semantic.json --preset dot --seed 42 --out 
 npx tsx src/cli.ts --image photo.png --preset dot --out output.svg
 ```
 
-还原原图请用 `--preset dot`。拼豆外观用 `--preset bead`（核心 SVG renderer 的圆角方珠）。拼豆网格（整齐格子、单元格均色、吸附色板）用 `--layout bead`。
-
-独立 **Bead Art Renderer**（网格吸附 + 圆形珠 + 有限色板，不走核心 SVG renderer）：
-
-```bash
-npx tsx src/cli.ts --image photo.png --layout bead --renderer bead --grid-size 20 --bead-radius 0.45 --out out/bead-art.svg --png out/bead-art.png
-```
-
-或跑 demo：
-
-```bash
-npm run bead-art
-```
+还原原图请用 `--preset dot`。拼豆外观用 `--preset bead`（圆角方珠）。拼豆网格（整齐格子、格子中心像素色，不均色、不吸附色板、不池化）用 `--layout bead`。
 
 ```bash
 npx tsx src/cli.ts --image photo.png --preset bead --out output.svg
@@ -225,7 +213,7 @@ Preset 只改渲染参数，不改 Point 数据：
 | Preset | 效果 |
 | --- | --- |
 | `default` | 普通点阵，轻微阴影和高光 |
-| `bead` | 拼豆外观：圆角方珠、软阴影和高光。网格与色板吸附由 `--layout bead` 写入 Point JSON |
+| `bead` | 拼豆外观：圆角方珠、软阴影和高光。网格由 `--layout bead` 写入 Point JSON，颜色来自格子中心像素 |
 | `dot` | 纯圆点，几乎无阴影，平涂 |
 
 深度会克制地影响 size / opacity / shadow / highlight / 绘制顺序。不要把每个点做成复杂 3D。

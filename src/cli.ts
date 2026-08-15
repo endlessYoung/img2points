@@ -12,11 +12,7 @@ import { validateInputJson } from "./validate-input.ts";
 import { makeDebugViewerHtml } from "./debug-viewer.ts";
 import { warnSemanticUsage } from "./semantic-usage.ts";
 import { exportHtml, exportPng, renderSvg } from "./output.ts";
-import { toVisualScene } from "./representation/visual-ir.ts";
-import { createBeadArtRenderer } from "./renderer/bead/index.ts";
 import type { DensityMode, PointDocument, PointLayout, PresetName, SemanticDocument } from "./types.ts";
-
-export type CliRendererId = "svg" | "bead";
 
 export interface CliOptions {
   input?: string;
@@ -40,15 +36,11 @@ export interface CliOptions {
   inspect?: string;
   validate?: string;
   viewer?: string;
-  renderer?: CliRendererId;
-  gridSize?: number;
-  beadRadius?: number;
 }
 
 const PRESETS = new Set<PresetName>(["default", "bead", "dot"]);
 const LAYOUTS = new Set<PointLayout>(["scatter", "bead"]);
 const DENSITY_MODES = new Set<DensityMode>(["uniform", "semantic"]);
-const RENDERERS = new Set<CliRendererId>(["svg", "bead"]);
 
 function printHelp(): void {
   const text = `
@@ -73,10 +65,7 @@ Options:
   --inspect <file.json>    Print Point JSON counts (debug)
   --validate <file.json>   Check Semantic or Point JSON (debug)
   --viewer <file.html>     Debug HTML: zoom, pan, layers, regions
-  --preset default|bead|dot   SVG renderer look only (does not select bead-art)
-  --renderer svg|bead         Independent renderer. bead = grid snap + circular beads + limited palette
-  --grid-size <n>             Bead renderer columns (default 20)
-  --bead-radius <n>           Bead radius as a fraction of cell size (default 0.45)
+  --preset default|bead|dot   SVG renderer look (bead = rounded-square beads, no pooling)
   --layout scatter|bead       Image sampling layout (independent of preset)
   --target-points <n>      Image mode point count (scatter 11000 / bead 6400)
   --total-points <n>       Sampling budget (alias of --target-points)
@@ -151,17 +140,6 @@ export function parseArgs(argv: string[]): CliOptions {
     } else if (arg === "--html") {
       options.html = next;
       i += 1;
-    } else if (arg === "--renderer") {
-      const renderer = next as CliRendererId;
-      if (!RENDERERS.has(renderer)) throw new Error(`Unknown renderer: ${next}. Use svg|bead`);
-      options.renderer = renderer;
-      i += 1;
-    } else if (arg === "--grid-size") {
-      options.gridSize = Number(next);
-      i += 1;
-    } else if (arg === "--bead-radius") {
-      options.beadRadius = Number(next);
-      i += 1;
     } else if (arg === "--layout") {
       const layout = next as PointLayout;
       if (!LAYOUTS.has(layout)) throw new Error(`Unknown layout: ${next}. Use scatter|bead`);
@@ -204,15 +182,6 @@ function write(path: string, content: string): void {
 }
 
 function renderCliSvg(points: PointDocument, options: CliOptions): string {
-  if ((options.renderer ?? "svg") === "bead") {
-    return createBeadArtRenderer().render(toVisualScene(points), {
-      width: options.width,
-      height: options.height,
-      background: options.background,
-      gridSize: options.gridSize,
-      beadRadius: options.beadRadius,
-    }).content;
-  }
   return renderSvg(points, {
     width: options.width,
     height: options.height,
